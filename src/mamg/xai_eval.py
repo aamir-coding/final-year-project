@@ -52,7 +52,8 @@ def perturbation_curve(prob_fn: Callable[[torch.Tensor], torch.Tensor], image: t
     rank[np.asarray(order)] = np.arange(n)       # position of each pixel in the order
     rank = torch.from_numpy(rank).view(1, H, W)
     ks = torch.tensor([int(round(i * n / steps)) for i in range(steps + 1)]).view(-1, 1, 1)
-    touched = (rank < ks).unsqueeze(1)           # (S, 1, H, W): pixel already perturbed at step s
+    # (S, 1, H, W): pixel already perturbed at step s; built on the CPU, so move it to the image's device
+    touched = (rank < ks).unsqueeze(1).to(image.device)
     src, dst = (image, baseline) if mode == "deletion" else (baseline, image)
     batch = torch.where(touched, dst.unsqueeze(0), src.unsqueeze(0))
     with torch.no_grad():

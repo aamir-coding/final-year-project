@@ -53,6 +53,18 @@ def test_deletion_curve_monotone_and_endpoints():
     assert np.all(np.diff(ins) >= -1e-7)
 
 
+@pytest.mark.skipif(not torch.cuda.is_available(), reason="needs CUDA")
+def test_perturbation_curve_runs_on_cuda_and_matches_cpu():
+    """The pixel-order mask is built on the CPU; with the image on the GPU it must be moved
+    there (this crashed the sweep on Colab and on the laptop GPU)."""
+    model, image, sal = _setup()
+    order = saliency_order(sal)
+    cpu = perturbation_curve(_prob_fn(model), image, order, STEPS, "deletion", torch.zeros_like(image))
+    gpu_image = image.cuda()
+    gpu = perturbation_curve(_prob_fn(model), gpu_image, order, STEPS, "deletion", torch.zeros_like(gpu_image))
+    assert np.allclose(cpu, gpu, atol=1e-6)
+
+
 def test_true_saliency_beats_random_order():
     model, image, sal = _setup()
     base = torch.zeros_like(image)
