@@ -1,8 +1,8 @@
-# Pinned runtime dependencies (tested on Windows / Python 3.10, 2026-10-12).
-# torch / torchvision are intentionally NOT pinned here: Kaggle and Colab ship a CUDA
+# Pinned runtime dependencies (tested with Python 3.12-3.13 on Windows and on Google Colab).
+# torch / torchvision are intentionally NOT pinned here: Colab and other GPU images ship a CUDA
 # build and pinning would make pip replace it. Local versions: see requirements-lock.txt
 # (torch 2.14.1, torchvision 0.29.1). Install locally with:
-#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   (or a CUDA wheel)
 numpy>=1.26,<3
 pandas==2.3.3
 scikit-learn==1.7.2
