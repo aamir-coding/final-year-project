@@ -1,0 +1,13 @@
+grid,model,subset,mean,std,n_seeds,from_rate,to_rate,metric
+ablation,gated,all,0.00503104076238714,0.006457079406927595,3,0.0,0.5,macro_f1
+ablation,gated,complete_metadata,0.0013079906150443483,0.005771651212399602,3,0.0,0.5,macro_f1
+ablation,late,all,0.01579123320213342,0.0030799465929444714,3,0.0,0.5,macro_f1
+ablation,late,complete_metadata,0.007611839034101638,0.0075365545432742875,3,0.0,0.5,macro_f1
+main,gated,all,0.015121156619875046,0.015592184105015146,3,0.0,0.5,macro_f1
+main,gated,complete_metadata,0.011566558783950576,0.014502905389469673,3,0.0,0.5,macro_f1
+main,image,all,0.0,0.0,3,0.0,0.5,macro_f1
+main,image,complete_metadata,0.0,0.0,3,0.0,0.5,macro_f1
+main,impute,all,0.02931719765497387,0.0143729643357878,3,0.0,0.5,macro_f1
+main,impute,complete_metadata,0.0386420101415468,0.016993957305331903,3,0.0,0.5,macro_f1
+main,late,all,0.03295510043017132,0.012586681883179443,3,0.0,0.5,macro_f1
+main,late,complete_metadata,0.018189389958755426,0.0037791458994103832,3,0.0,0.5,macro_f1

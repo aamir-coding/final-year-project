@@ -1,0 +1,5 @@
+model,params_total,params_trainable,gmacs,flop_counter,latency_ms_median,latency_ms_p90,batch_size,image_size,threads,cpu,torch
+image,4337026,4337026,0.4141,fvcore,29.04,35.08,1,224,1,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",2.14.1+cu132
+late,4509546,4509546,0.4142,fvcore,29.57,34.49,1,224,1,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",2.14.1+cu132
+impute,4508778,4508778,0.4142,fvcore,30.99,33.89,1,224,1,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",2.14.1+cu132
+gated,4771436,4771436,0.4208,fvcore,29.8,33.5,1,224,1,"Intel64 Family 6 Model 186 Stepping 2, GenuineIntel",2.14.1+cu132
