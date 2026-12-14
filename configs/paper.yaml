@@ -1,0 +1,22 @@
+# Settings for the paper figures and tables (python -m mamg.figures). Kept out of default.yaml on
+# purpose: training never reads this file, so it cannot change any run's config hash.
+
+main_config_hash: 1bd64f00      # 4 models x seeds 1-3, trained on all rows
+ablation_config_hash: feff02f0  # gated + late, seeds 1-3, trained on complete-metadata rows only
+models: [image, impute, late, gated]           # plotting order
+model_labels: {image: Image only, impute: Imputation, late: Late fusion, gated: MAMG (gated)}
+subsets: [all, complete_metadata]
+subset_labels: {all: All patients, complete_metadata: Complete questionnaire}
+comparators: [late, impute]                     # paired tests: gated vs each
+forest_rates: [0.3, 0.5]                        # masking rates shown in the drop-reduction plot
+dpi: 300
+figure_dir: figures
+table_dir: results/paper
+
+heatmaps:
+  rates: [0.0, 0.5]             # masking rates shown side by side
+  models: [gated, late]
+  seed: 1                       # which training seed's checkpoints to visualise
+  per_class: 1                  # validation images per diagnostic class
+  sample_seed: 7                # seeded choice of those images
+  overlay_alpha: 0.45
