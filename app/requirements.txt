@@ -1,0 +1,7 @@
+# Requirements for running app.py on its own (for example as a Hugging Face Space).
+# Inside the repository, `pip install gradio==6.33.0` on top of the project environment is enough.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch
+torchvision
+gradio==6.33.0
+mamg @ git+https://github.com/aamir-coding/final-year-project.git

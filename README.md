@@ -100,6 +100,20 @@ What the results support:
 - Cost (`results/efficiency.csv`, one CPU thread, batch 1): MAMG has 4.77 M parameters (+0.43 M over
   image-only) and 0.421 GMACs, with a median latency of 29.8 ms against 29.0 ms for image-only.
 
+## Demo app
+
+`app/app.py` is a Gradio page: upload a lesion photo, answer any of the 21 questionnaire items
+(the rest stay "Not recorded"), and see the six class probabilities, the probability of a malignant
+lesion, the gate value, the same network's prediction with the gate forced to 0, and a Grad-CAM++
+heatmap. It runs on a CPU in about 1.5 s per image and can be deployed as a Hugging Face Space;
+see `app/README.md`. It is a research prototype and gives no diagnosis.
+
+```bash
+pip install gradio==6.33.0
+python -m mamg.demo --export <checkpoints>/gated_s3_1bd64f00/best.pt --out <checkpoints>/gated_s3_1bd64f00/inference.pt
+python app/app.py
+```
+
 ## Repository layout
 
 ```
@@ -113,6 +127,8 @@ src/mamg/            the package
   compare.py         paired level and degradation tests between two runs
   xai_eval.py        Grad-CAM++ deletion/insertion faithfulness and the efficiency table
   figures.py         paper tables and figures from the committed CSVs
+  demo.py            single-image inference and the inference-checkpoint export for the demo
+app/                 the Gradio demo and its deployment notes
 configs/             default.yaml holds every setting; colab.yaml and local.example.yaml only change paths
 splits/              the committed patient-level split
 results/             every run, sweep, comparison, XAI curve and the test lock (CSV)

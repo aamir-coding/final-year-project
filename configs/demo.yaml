@@ -1,0 +1,50 @@
+# Settings for the demo app (app/app.py, src/mamg/demo.py). Training never reads this file.
+
+# Checkpoint shown in the demo: the gated seed with the highest VALIDATION macro-F1 at 0% masking
+# (gated_s3 0.687, gated_s2 0.685, gated_s1 0.677; results/eval/gated_s*_1bd64f00_val_summary.csv).
+# The choice uses validation results only.
+checkpoint_run: gated_s3_1bd64f00
+
+device: cpu
+heatmap_alpha: 0.45            # weight of the Grad-CAM++ colour map over the photo
+top_k: 6                       # classes listed in the probability output
+
+class_names:
+  ACK: Actinic keratosis
+  BCC: Basal cell carcinoma
+  MEL: Melanoma
+  NEV: Nevus
+  SCC: Squamous cell carcinoma
+  SEK: Seborrheic keratosis
+
+not_recorded_label: Not recorded
+
+field_labels:
+  smoke: Smokes
+  drink: Drinks alcohol
+  background_father: Father's family background
+  background_mother: Mother's family background
+  pesticide: Exposed to pesticides
+  gender: Sex
+  skin_cancer_history: Previous skin cancer
+  cancer_history: Family history of cancer
+  has_piped_water: Piped water at home
+  has_sewage_system: Sewage system at home
+  fitspatrick: Fitzpatrick skin type
+  region: Body region of the lesion
+  itch: Lesion itches
+  grew: Lesion has grown
+  hurt: Lesion hurts
+  changed: Lesion has changed
+  bleed: Lesion bleeds
+  elevation: Lesion is raised
+  age: Age (years)
+  diameter_1: Lesion diameter 1 (mm)
+  diameter_2: Lesion diameter 2 (mm)
+
+value_labels:
+  "TRUE": "Yes"
+  "FALSE": "No"
+  UNK: Don't know
+  MALE: Male
+  FEMALE: Female
