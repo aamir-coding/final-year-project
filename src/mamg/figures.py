@@ -21,6 +21,7 @@ import yaml
 RUN_RE = re.compile(r"^(?P<model>[a-z]+)_s(?P<seed>\d+)_(?P<hash>[0-9a-f]+)$")
 PALETTE = {"image": "#7f7f7f", "impute": "#e69f00", "late": "#0072b2", "gated": "#d55e00"}
 ABLATION_STYLE = {"linestyle": "--", "marker": "s"}
+NO_RATIO_STYLE = {"linestyle": ":", "marker": "^"}
 
 
 def load_paper_cfg(path: str | Path) -> dict:
@@ -45,7 +46,10 @@ def load_summaries(results_dir: Path, split: str) -> pd.DataFrame:
 
 
 def grid_name(config_hash: str, pcfg: dict) -> str:
-    return {pcfg["main_config_hash"]: "main", pcfg["ablation_config_hash"]: "ablation"}.get(config_hash, "other")
+    names = {pcfg["main_config_hash"]: "main", pcfg["ablation_config_hash"]: "ablation"}
+    if pcfg.get("no_ratio_config_hash"):
+        names[pcfg["no_ratio_config_hash"]] = "no_ratio"
+    return names.get(config_hash, "other")
 
 
 def results_table(summ: pd.DataFrame, pcfg: dict,
@@ -264,7 +268,8 @@ def fig_gate(table: pd.DataFrame, pcfg: dict, split: str, out_dir: Path) -> list
     fig, axes = plt.subplots(1, len(pcfg["subsets"]), figsize=(7.2, 2.8), sharey=True, layout="constrained")
     for ax, subset in zip(np.atleast_1d(axes), pcfg["subsets"]):
         for grid, style, label in (("main", {"marker": "o"}, "trained on all rows"),
-                                   ("ablation", ABLATION_STYLE, "trained on complete rows only")):
+                                   ("ablation", ABLATION_STYLE, "trained on complete rows only"),
+                                   ("no_ratio", NO_RATIO_STYLE, "gate without the missing fraction")):
             d = t[(t["grid"] == grid) & (t["subset"] == subset)].sort_values("missingness")
             if d.empty:
                 continue

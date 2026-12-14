@@ -5,7 +5,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from mamg.figures import drop_table, parse_run, per_class_table, results_table, xai_gain_table
+from mamg.figures import drop_table, grid_name, parse_run, per_class_table, results_table, xai_gain_table
 
 PCFG = {"main_config_hash": "aaaa1111", "ablation_config_hash": "bbbb2222"}
 
@@ -34,6 +34,13 @@ def test_parse_run():
     assert parse_run("gated_s3_1bd64f00") == {"model": "gated", "seed": 3, "config_hash": "1bd64f00"}
     with pytest.raises(ValueError):
         parse_run("gated_seed3")
+
+
+def test_grid_name_keeps_the_gate_variant_apart_from_the_main_grid():
+    pcfg = {**PCFG, "no_ratio_config_hash": "cccc3333"}
+    assert [grid_name(h, pcfg) for h in ("aaaa1111", "bbbb2222", "cccc3333", "dddd4444")] == \
+        ["main", "ablation", "no_ratio", "other"]
+    assert grid_name("cccc3333", PCFG) == "other"      # optional key: older paper configs still work
 
 
 def test_results_table_averages_over_seeds_within_each_grid():

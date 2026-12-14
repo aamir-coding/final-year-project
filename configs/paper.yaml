@@ -3,6 +3,7 @@
 
 main_config_hash: 1bd64f00      # 4 models x seeds 1-3, trained on all rows
 ablation_config_hash: feff02f0  # gated + late, seeds 1-3, trained on complete-metadata rows only
+no_ratio_config_hash: 4bf019d2  # gated, seeds 1-3, gate without the missing-fraction input (validation only)
 models: [image, impute, late, gated]           # plotting order
 model_labels: {image: Image only, impute: Imputation, late: Late fusion, gated: MAMG (gated)}
 subsets: [all, complete_metadata]
