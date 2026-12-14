@@ -66,3 +66,17 @@ def test_config_hash_ignores_paths_runtime_and_seed(base_cfg):
     assert config_hash(a) == config_hash(b)
     b["train"]["lr"] = 1.0
     assert config_hash(a) != config_hash(b)
+
+
+def test_pre_registered_run_hashes_are_stable():
+    """The 18 checkpoints evaluated on the test set are named by these hashes; an edit to
+    configs/default.yaml that changes an experiment setting must not reuse their names."""
+    import copy
+    from mamg.config import load_config
+    cfg = load_config(ROOT / "configs" / "default.yaml")
+    assert config_hash(cfg)[:8] == "1bd64f00"
+    ablation = copy.deepcopy(cfg)
+    ablation["data"]["train_subset"] = "complete_metadata"
+    assert config_hash(ablation)[:8] == "feff02f0"
+    lock = pd.read_csv(ROOT / "results" / "final_test_lock.csv")
+    assert {r.rsplit("_", 1)[1] for r in lock["run_name"]} == {"1bd64f00", "feff02f0"}

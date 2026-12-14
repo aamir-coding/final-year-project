@@ -79,6 +79,9 @@ model:
   attn_dropout: 0.0
   head_dropout: 0.2
   gate_bias_init: 0.0          # sigmoid(0) = 0.5 at init
+  # gate_missing_ratio: absent here means true (the gate sees the fraction of missing fields).
+  # It is not written out so the config hash of the 18 pre-registered runs stays 1bd64f00/feff02f0;
+  # train the variant without that input with --set model.gate_missing_ratio=false.
 
 train:
   epochs: 40

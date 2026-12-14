@@ -118,17 +118,22 @@ class ImputeFusion(LateFusion):
 
 
 class GatedCrossAttention(nn.Module):
+    """`gate_missing_ratio` (model config, default true when absent) controls whether the gate
+    also sees the fraction of missing fields. The key is deliberately absent from
+    configs/default.yaml, so adding this option left the config hash of earlier runs unchanged;
+    `--set model.gate_missing_ratio=false` trains the variant without that input."""
     uses_metadata = True
 
     def __init__(self, mcfg: dict, n_classes: int, cat_cardinalities, n_cont, cat_modes=None):
         super().__init__()
         if mcfg["meta_dim"] != mcfg["token_dim"]:
             raise ValueError("meta_dim must equal token_dim (metadata embedding is the attention query)")
+        self.use_missing_ratio = bool(mcfg.get("gate_missing_ratio", True))
         self.encoder = ImageEncoder(mcfg)
         self.tab = TabularEncoder(cat_cardinalities, n_cont, mcfg, indicators=True)
         self.attn = nn.MultiheadAttention(mcfg["token_dim"], mcfg["attn_heads"],
                                           dropout=mcfg["attn_dropout"], batch_first=True)
-        self.gate = nn.Linear(mcfg["meta_dim"] + 1, 1)
+        self.gate = nn.Linear(mcfg["meta_dim"] + int(self.use_missing_ratio), 1)
         nn.init.constant_(self.gate.bias, float(mcfg["gate_bias_init"]))
         self.head = _head(mcfg["token_dim"], n_classes, mcfg)
 
@@ -138,7 +143,8 @@ class GatedCrossAttention(nn.Module):
         attn_out, attn_w = self.attn(meta.unsqueeze(1), tokens, tokens, need_weights=True)
         attn_out = attn_out.squeeze(1)                           # (B, D)
         ratio = missingness_ratio(cat, cont_missing).to(meta.dtype).unsqueeze(1)
-        g = torch.sigmoid(self.gate(torch.cat([meta, ratio], dim=1)))  # (B, 1)
+        gate_in = torch.cat([meta, ratio], dim=1) if self.use_missing_ratio else meta
+        g = torch.sigmoid(self.gate(gate_in))                    # (B, 1)
         if gate_override is not None:
             g = torch.full_like(g, float(gate_override))
         fused = glob + g * attn_out                              # invariant 3

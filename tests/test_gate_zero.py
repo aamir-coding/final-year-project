@@ -119,3 +119,23 @@ def test_learned_gate_is_a_proper_fraction(pair):
     image, cat, cont, cont_missing = _inputs()
     _, aux = gated(image, cat, cont, cont_missing)
     assert ((aux["gate"] > 0) & (aux["gate"] < 1)).all()
+
+
+@torch.no_grad()
+def test_variant_without_missing_ratio_keeps_the_residual_property(mcfg):
+    """The ablation gate (model.gate_missing_ratio = false) sees only the metadata embedding,
+    and g = 0 still reproduces the image-only logits."""
+    torch.manual_seed(0)
+    image_only = ImageOnly(mcfg, n_classes=6)
+    _calibrate_batchnorm(image_only)
+    gated = GatedCrossAttention({**mcfg, "gate_missing_ratio": False}, 6,
+                                cat_cardinalities=CARDS, n_cont=N_CONT).eval()
+    gated.encoder.load_state_dict(image_only.encoder.state_dict())
+    gated.head.load_state_dict(image_only.head.state_dict())
+    assert gated.gate.in_features == mcfg["meta_dim"]
+    image, cat, cont, cont_missing = _inputs()
+    expected, _ = image_only(image)
+    got, aux = gated(image, cat, cont, cont_missing, gate_override=0.0)
+    assert torch.allclose(got, expected, atol=TOL, rtol=0)
+    _, aux = gated(image, cat, cont, cont_missing)
+    assert ((aux["gate"] > 0) & (aux["gate"] < 1)).all()
