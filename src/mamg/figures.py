@@ -142,6 +142,53 @@ def xai_gain_table(results_dir: Path, pcfg: dict) -> pd.DataFrame:
     return out
 
 
+def xai_gain_ci_table(results_dir: Path, pcfg: dict, ev: dict) -> pd.DataFrame:
+    """Bootstrap confidence intervals for the faithfulness gains. Every model and seed was scored
+    on the same sampled validation images, so each image's gain is first averaged over the
+    training seeds; patients (images of one patient are not independent) are then resampled
+    `ev['bootstrap_resamples']` times. Positive gain = Grad-CAM++ order beats the random order."""
+    from .stats import _resample_indices
+    files = sorted((results_dir / "xai").glob("*_faithfulness.csv"))
+    if not files:
+        return pd.DataFrame()
+    df = pd.concat([pd.read_csv(f) for f in files], ignore_index=True)
+    meta = pd.DataFrame([parse_run(r) for r in df["run_name"]])
+    df = pd.concat([df, meta[["seed", "config_hash"]]], axis=1)
+    df = df[df["config_hash"] == pcfg["main_config_hash"]].copy()
+    df["insertion_gain"] = df["insertion_auc"] - df["insertion_auc_random"]
+    df["deletion_gain"] = df["deletion_auc_random"] - df["deletion_auc"]
+    patients = _patient_of_image(results_dir)
+    group_col = ev.get("bootstrap_group")
+    alpha = (1.0 - float(ev["ci_level"])) / 2.0
+    rows = []
+    for (model, rate), g in df.groupby(["model", "missingness"]):
+        per_image = g.groupby("img_id")[["insertion_gain", "deletion_gain"]].mean()
+        groups = per_image.index.map(patients).to_numpy() if group_col else None
+        if groups is not None and pd.isna(groups).any():
+            raise ValueError("an XAI image has no patient id in the validation predictions")
+        rng = np.random.default_rng(int(ev["bootstrap_seed"]))
+        draws = {k: np.empty(int(ev["bootstrap_resamples"])) for k in per_image.columns}
+        for b in range(int(ev["bootstrap_resamples"])):
+            idx = _resample_indices(rng, len(per_image), groups)
+            for k in per_image.columns:
+                draws[k][b] = per_image[k].to_numpy()[idx].mean()
+        for k in per_image.columns:
+            rows.append({"model": model, "missingness": rate, "measure": k, "n_images": len(per_image),
+                         "n_seeds": int(g["seed"].nunique()), "mean_gain": float(per_image[k].mean()),
+                         "ci_low": float(np.quantile(draws[k], alpha)),
+                         "ci_high": float(np.quantile(draws[k], 1 - alpha))})
+    return pd.DataFrame(rows)
+
+
+def _patient_of_image(results_dir: Path) -> dict:
+    """img_id -> patient_id, read from any committed validation predictions file."""
+    files = sorted((results_dir / "eval").glob("*_val_predictions.csv"))
+    if not files:
+        raise FileNotFoundError("no validation predictions to map images to patients")
+    p = pd.read_csv(files[0], usecols=["img_id", "patient_id"]).drop_duplicates("img_id")
+    return dict(zip(p["img_id"], p["patient_id"]))
+
+
 # ---------------------------------------------------------------------------- plotting
 def _plt():
     import matplotlib
@@ -363,7 +410,9 @@ def build_csv_outputs(cfg: dict, pcfg: dict, split: str) -> list[Path]:
         if not xt.empty:
             xt.to_csv(tab_dir / "xai_faithfulness.csv", index=False)
             xai_gain_table(res, pcfg).to_csv(tab_dir / "xai_gain.csv", index=False)
-            written += [tab_dir / "xai_faithfulness.csv", tab_dir / "xai_gain.csv"] + fig_xai(xt, pcfg, fig_dir)
+            xai_gain_ci_table(res, pcfg, cfg["eval"]).to_csv(tab_dir / "xai_gain_ci.csv", index=False)
+            written += [tab_dir / "xai_faithfulness.csv", tab_dir / "xai_gain.csv",
+                        tab_dir / "xai_gain_ci.csv"] + fig_xai(xt, pcfg, fig_dir)
     return written
 
 

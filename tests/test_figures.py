@@ -83,3 +83,25 @@ def test_per_class_table_averages_mask_seeds_then_training_seeds(tmp_path):
     assert row["mean"] == pytest.approx(np.mean([0.6, 0.9]))
     assert row["std"] == pytest.approx(np.std([0.6, 0.9], ddof=1))
     assert row["n_seeds"] == 2
+
+
+def test_xai_gain_ci_averages_seeds_per_image_and_bootstraps_patients(tmp_path):
+    from mamg.figures import xai_gain_ci_table
+    (tmp_path / "xai").mkdir()
+    (tmp_path / "eval").mkdir()
+    imgs = [f"i{k}" for k in range(6)]
+    pd.DataFrame({"img_id": imgs, "patient_id": ["p0", "p0", "p1", "p2", "p3", "p3"]}).to_csv(
+        tmp_path / "eval" / "gated_s1_aaaa1111_val_predictions.csv", index=False)
+    for seed, gain in [(1, 0.10), (2, 0.30)]:                  # per-image mean over seeds = 0.20
+        rows = [{"run_name": f"gated_s{seed}_aaaa1111", "model": "gated", "missingness": 0.0, "img_id": i,
+                 "insertion_auc": 0.5 + gain, "insertion_auc_random": 0.5,
+                 "deletion_auc": 0.3 - gain, "deletion_auc_random": 0.3} for i in imgs]
+        pd.DataFrame(rows).to_csv(tmp_path / "xai" / f"gated_s{seed}_aaaa1111_faithfulness.csv", index=False)
+    pd.DataFrame([{**r, "run_name": "gated_s1_bbbb2222", "insertion_auc": 0.0} for r in rows]).to_csv(
+        tmp_path / "xai" / "gated_s1_bbbb2222_faithfulness.csv", index=False)   # ablation: excluded
+    ev = {"bootstrap_group": "patient_id", "ci_level": 0.95, "bootstrap_resamples": 200, "bootstrap_seed": 0}
+    t = xai_gain_ci_table(tmp_path, PCFG, ev).set_index("measure")
+    for k in ("insertion_gain", "deletion_gain"):
+        assert t.loc[k, "mean_gain"] == pytest.approx(0.20)
+        assert t.loc[k, "n_seeds"] == 2 and t.loc[k, "n_images"] == 6
+        assert t.loc[k, "ci_low"] == pytest.approx(0.20) and t.loc[k, "ci_high"] == pytest.approx(0.20)
