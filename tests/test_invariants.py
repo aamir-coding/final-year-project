@@ -44,9 +44,9 @@ def test_committed_results_contain_no_synthetic_rows():
     assert not list((ROOT / "results").rglob("*SYNTHETIC*"))
 
 
-@pytest.mark.parametrize("name", ["kaggle.yaml", "colab.yaml", "local.example.yaml"])
+@pytest.mark.parametrize("name", ["colab.yaml", "local.example.yaml"])
 def test_platform_configs_keep_the_experiment_hash(name):
-    """Platform configs may only move files and pick a device; a run on Colab or Kaggle must
+    """Platform configs may only move files and pick a device; a run on Colab or a laptop must
     share its config hash (and so its run name and resumable checkpoint) with the same run anywhere."""
     from mamg.config import load_config
     default = load_config(ROOT / "configs" / "default.yaml")
@@ -60,7 +60,7 @@ def test_config_hash_ignores_paths_runtime_and_seed(base_cfg):
     import copy
     a = copy.deepcopy(base_cfg)
     b = copy.deepcopy(base_cfg)
-    b["paths"]["metadata_csv"] = "/kaggle/input/x.csv"
+    b["paths"]["metadata_csv"] = "/content/data/x.csv"
     b["runtime"]["device"] = "cuda"
     b["seed"] = 999
     assert config_hash(a) == config_hash(b)

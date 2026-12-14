@@ -4,7 +4,7 @@ The project no longer depends on one laptop. Three places hold everything:
 
 | What | Where | Who can change it |
 |---|---|---|
-| Code, configs, results CSVs, STATE/DECISIONS | GitHub `aamir-coding/final-year-project` (`main`) | anyone with push access, one driver at a time |
+| Code, configs, results CSVs, README/DECISIONS | GitHub `aamir-coding/final-year-project` (`main`) | anyone with push access, one driver at a time |
 | Dataset (metadata + 2,298 resized images) and the 14 trained models | Google Drive folder **MAMG** (owned by Chirag, shared with the team as Editor) | the notebook only; never edit by hand |
 | Your Colab session | a temporary VM, wiped when the runtime ends | nothing is kept there |
 
@@ -31,7 +31,7 @@ Colab → File → Open notebook → GitHub tab → `aamir-coding/final-year-pro
 1. Pick the runtime first (Runtime → Change runtime type): **T4 GPU** only for training, evaluation sweeps and XAI; **CPU** for tests, `mamg.compare`, figures and writing.
 2. Run cells 1-5 (about 3-5 minutes: mount, fresh clone, install, data to local disk, checkpoint check).
 3. Run what your milestone needs from section 6. Uncomment one block at a time.
-4. Update `STATE.md` (and `DECISIONS.md` if you decided something) in the Colab file browser, set `COMMIT_MESSAGE`, run cell 7 to pull, commit and push.
+4. Update the "Project status" section of `README.md` (and `DECISIONS.md` if you decided something) in the Colab file browser, set `COMMIT_MESSAGE`, run cell 7 to pull, commit and push.
 5. **Runtime → Disconnect and delete runtime.**
 
 ## Staying inside the free limits
@@ -51,7 +51,7 @@ Google does not publish exact Colab limits and they change; heavy GPU use on one
 - Don't run the same training twice: check `results/runs.csv` for the run name first.
 - Don't run several GPU jobs in parallel on one runtime (a T4 has 16 GB, but the VM has only 2 CPUs; it only slows both).
 - Don't read images from Drive during training (slow); cell 4 copies them to the VM disk.
-- Don't commit `data/`, checkpoints, `*.pt`, tokens or `kaggle.json`. Cell 7 only stages `results/`, `figures/`, `STATE.md`, `DECISIONS.md`, `docs/`, `paper/`; stage code changes yourself, and run `python -m pytest -q` before pushing code.
+- Don't commit `data/`, checkpoints, `*.pt`, or tokens. Cell 7 only stages `results/`, `figures/`, `README.md`, `DECISIONS.md`, `docs/`, `paper/`; stage code changes yourself, and run `python -m pytest -q` before pushing code.
 - Don't run `--final-test` without the team's agreement, and never twice for one checkpoint (cell 6f).
 - Don't delete or overwrite anything in the Drive `MAMG/checkpoints` folder by hand; the final-test lock is keyed by checkpoint SHA-256.
 - Don't use paid compute units or Colab Pro without the team agreeing.
@@ -67,6 +67,6 @@ When a new important run finishes (e.g. a final model), its checkpoint is alread
 - **"No /content/drive/MyDrive/MAMG folder"**: add the shortcut (setup step 1), then re-run cell 1.
 - **Cell 5 reports a mismatch**: don't use that checkpoint; tell the team. Re-unpack it from the snapshot by deleting only that run's folder on Drive and re-running cell 5.
 - **`CUDA` not available**: you are on a CPU runtime; switch to T4 (or do CPU-only work).
-- **GPU unavailable / usage limit**: do CPU work, try later or from another team member's account, or use the Kaggle runner (`kaggle/README.md`; Kaggle has its own weekly GPU quota per account).
+- **GPU unavailable / usage limit**: do CPU work, or try later or from another team member's account.
 - **Push rejected**: someone pushed first. Re-run cell 7 (it pulls with `--rebase`). For conflicts in append-only CSVs (`runs.csv`, `gate_log.csv`, `final_test_lock.csv`) keep both sides' rows.
 - **pip warnings about versions**: expected on Colab; only an install error that stops the cell matters. Run the tests (6a) if unsure.

@@ -1,7 +1,7 @@
 """Data layer: schema handling, patient-grouped split, train-only tabular
 preprocessing, image transforms and the PyTorch Dataset.
 
-Invariants enforced here (see CLAUDE.md):
+Invariants enforced here (see README.md, "Design rules"):
   1. grouped split with zero patient / lesion overlap  -> patient_level_split, assert_no_overlap
   2. missing categorical == index 0, never == "no"     -> TabularPreprocessor
   4. statistics fit on train only                       -> TabularPreprocessor.fit

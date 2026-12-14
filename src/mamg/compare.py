@@ -13,7 +13,7 @@ It also tests degradation directly: `<metric>_drop_reduction` rows give
 both conditions so each patient is their own control. Positive = A degrades less.
 
 Output: results/compare/<a>_vs_<b>_<split>.csv with one row per (subset, missingness, metric).
-A CI that includes 0 means "no clear difference" (docs/CLAIMS_GUARDRAIL.md).
+A CI that includes 0 is reported as "no clear difference".
 """
 from __future__ import annotations
 

@@ -75,7 +75,7 @@ def claim_final_test(lock_csv: Path, ckpt: Path, run_name: str) -> None:
 
 def load_checkpoint_cfg(ckpt: dict, current_cfg: dict | None) -> dict:
     """Experiment settings come from the checkpoint; machine-specific paths/runtime
-    from the current config (so a Kaggle checkpoint evaluates locally)."""
+    from the current config (so a checkpoint trained on Colab evaluates on a laptop)."""
     cfg = copy.deepcopy(ckpt["config"])
     if current_cfg is not None:
         cfg["paths"] = copy.deepcopy(current_cfg["paths"])

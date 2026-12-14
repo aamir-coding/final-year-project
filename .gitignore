@@ -21,7 +21,17 @@ __pycache__/
 build/
 dist/
 .ipynb_checkpoints/
-kaggle_output/
 
 # machine-specific config (paths outside the repo)
 configs/local.yaml
+
+# local working notes and assistant files (not part of the project deliverable)
+CLAUDE.md
+STATE.md
+MORNING_REPORT.md
+Building This Project With Claude*.md
+docs/WALKTHROUGH.md
+docs/CLAIMS_GUARDRAIL.md
+.claude/
+# slide decks and their drafts live outside the repository
+presentation/
