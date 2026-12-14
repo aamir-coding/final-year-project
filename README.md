@@ -40,6 +40,7 @@ results are in `results/`. The design and decision log is in `DECISIONS.md`.
 | 4 models x 3 seeds, validation sweeps, paired comparisons | 17 Oct 2026 |
 | Ablation seeds 2-3, explainability, efficiency, test-set pre-registration | 6 Nov 2026 |
 | One-time test evaluation of all 18 checkpoints | 6 Nov 2026 |
+| Gate variant without the missing fraction (validation), demo app, results write-up | 14 Dec 2026 |
 
 ## Data
 
@@ -81,6 +82,9 @@ validation and 7 test images, so its recall is not interpreted.
 | Imputation | 0.715 ± 0.009 | 0.598 ± 0.013 | 0.073 ± 0.007 |
 | MAMG (gated) | 0.683 ± 0.005 | 0.551 ± 0.014 | 0.028 ± 0.033 |
 
+The full write-up (evaluation method, per-class recall, paired tests, explainability, cost and a
+comparison with published PAD-UFES-20 results) is in [`docs/RESULTS.md`](docs/RESULTS.md).
+
 What the results support:
 
 - Every model that uses the questionnaire beats the image-only model, on both splits.
@@ -92,11 +96,14 @@ What the results support:
   consistent tendency rather than a proven difference.
 - The gate learned the dataset's shortcut: on complete questionnaires it opens wider as answers are
   hidden, in 3 of 3 seeds on both splits. Retrained without the blank-questionnaire rows, it closes
-  as intended in 2 of 3 seeds (`figures/fig_gate_test.png`).
-- Grad-CAM++ insertion: MAMG's maps beat a random pixel order in all 3 seeds (+0.091 ± 0.029 AUC at
-  0% hidden, +0.066 ± 0.026 at 50%); late fusion and imputation do not. In the deletion test no model
-  beats the random order, which is attributed to flat-colour deletion producing out-of-distribution
-  images (`results/paper/xai_gain.csv`).
+  as intended in 2 of 3 seeds (`figures/fig_gate_test.png`). Taking the missing fraction away from
+  the gate (validation only, 3 seeds) keeps the accuracy and halves the average drop, but the gate
+  still opens slightly wider on complete questionnaires: the questionnaire embedding carries the
+  missing pattern as well (`docs/RESULTS.md`, section 5).
+- Grad-CAM++ insertion: MAMG's maps beat a random pixel order, with patient-clustered 95% intervals
+  above zero (+0.091 [+0.058, +0.125] AUC at 0% hidden, +0.066 [+0.036, +0.099] at 50%); late fusion
+  and imputation do not. In the deletion test no model beats the random order, which is attributed to
+  flat-colour deletion producing out-of-distribution images (`results/paper/xai_gain_ci.csv`).
 - Cost (`results/efficiency.csv`, one CPU thread, batch 1): MAMG has 4.77 M parameters (+0.43 M over
   image-only) and 0.421 GMACs, with a median latency of 29.8 ms against 29.0 ms for image-only.
 
@@ -105,7 +112,7 @@ What the results support:
 `app/app.py` is a Gradio page: upload a lesion photo, answer any of the 21 questionnaire items
 (the rest stay "Not recorded"), and see the six class probabilities, the probability of a malignant
 lesion, the gate value, the same network's prediction with the gate forced to 0, and a Grad-CAM++
-heatmap. It runs on a CPU in about 1.5 s per image and can be deployed as a Hugging Face Space;
+heatmap. On a laptop CPU it answers in about 0.3 s per image (about 1 s for the first request) and can be deployed as a Hugging Face Space;
 see `app/README.md`. It is a research prototype and gives no diagnosis.
 
 ```bash
@@ -135,7 +142,7 @@ results/             every run, sweep, comparison, XAI curve and the test lock (
 figures/             result figures and the architecture diagrams
 paper/               equations (Word) and the verified reference list
 colab/, docs/        Google Colab runner and its guide
-tests/               87 tests, including leakage, gate-zero, resume and test-lock checks
+tests/               96 tests, including leakage, gate-zero, resume and test-lock checks
 ```
 
 ## Setup and reproduction
