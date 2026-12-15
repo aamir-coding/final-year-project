@@ -29,7 +29,7 @@ from .engine import build_pipeline, make_loader, predict
 from .metrics import HEADLINE, compute_metrics
 from .models import build_model
 from .stats import bootstrap_metrics, summarise_sweep
-from .utils import Timer, append_run, get_device
+from .utils import Timer, append_run, checkpoint_label, get_device
 
 LOCK_COLUMNS = ["timestamp_utc", "checkpoint_sha256", "checkpoint", "run_name"]
 
@@ -70,7 +70,7 @@ def claim_final_test(lock_csv: Path, ckpt: Path, run_name: str) -> None:
         if new:
             w.writeheader()
         w.writerow({"timestamp_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                    "checkpoint_sha256": sha, "checkpoint": str(ckpt), "run_name": run_name})
+                    "checkpoint_sha256": sha, "checkpoint": checkpoint_label(ckpt, run_name), "run_name": run_name})
 
 
 def load_checkpoint_cfg(ckpt: dict, current_cfg: dict | None) -> dict:

@@ -56,6 +56,12 @@ def git_info() -> tuple[str, bool]:
         return "nogit", False
 
 
+def checkpoint_label(path: str | Path, run_name: str) -> str:
+    """Record a portable checkpoint identifier without the machine's path."""
+    filename = str(path).replace("\\", "/").rsplit("/", 1)[-1]
+    return f"{run_name}/{filename}" if run_name else filename
+
+
 def append_run(runs_csv: str | Path, **row) -> None:
     """Append one row to runs.csv (invariant 6). Creates the file with a header."""
     runs_csv = Path(runs_csv)
@@ -64,6 +70,8 @@ def append_run(runs_csv: str | Path, **row) -> None:
     row.setdefault("timestamp_utc", datetime.now(timezone.utc).isoformat(timespec="seconds"))
     row.setdefault("git_sha", sha)
     row.setdefault("git_dirty", dirty)
+    if row.get("checkpoint"):
+        row["checkpoint"] = checkpoint_label(row["checkpoint"], row.get("run_name", ""))
     if isinstance(row.get("metrics_json"), dict):
         row["metrics_json"] = json.dumps(row["metrics_json"], sort_keys=True, default=float)
     unknown = set(row) - set(RUNS_COLUMNS)

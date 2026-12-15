@@ -78,6 +78,22 @@ def test_paired_diff_of_identical_models_is_zero():
     assert d2["diff"] > 0 and d2["ci_low"] > 0 and d2["p_le_0"] < 0.05
 
 
+def test_checkpoint_paths_stay_local(tmp_path):
+    from mamg.evaluate import claim_final_test
+    from mamg.utils import append_run
+
+    runs, lock = tmp_path / "runs.csv", tmp_path / "lock.csv"
+    ckpt = tmp_path / "best.pt"
+    ckpt.write_bytes(b"fixture")
+    for path in (r"C:\personal\models\best.pt", "/content/drive/models/best.pt"):
+        append_run(runs, run_name="demo", checkpoint=path)
+    claim_final_test(lock, ckpt, "demo")
+    assert list(pd.read_csv(runs).checkpoint) == ["demo/best.pt"] * 2
+    assert list(pd.read_csv(lock).checkpoint) == ["demo/best.pt"]
+    with pytest.raises(SystemExit, match="REFUSED"):
+        claim_final_test(lock, ckpt, "renamed")
+
+
 def test_summarise_sweep():
     tidy = pd.DataFrame({"model": "gated", "run_name": "r", "split": "val", "subset": "all",
                          "missingness": [0.3, 0.3], "mask_seed": [0, 1], "metric": "macro_f1",
