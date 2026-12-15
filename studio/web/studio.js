@@ -245,6 +245,28 @@ if(location.protocol==='file:') $('new').lastChild.textContent='Connect model';
 const stream=window.parent!==window && location.pathname.includes('/component/');
 const post=(type,values)=>parent.postMessage({isStreamlitMessage:true,type:'streamlit:'+type,...values},location.origin);
 if(stream){
+  // The component can be much taller than the visible Streamlit page, especially on phones.
+  // Keep dialogs inside the visible part of the frame below the host toolbar.
+  if(window.frameElement){
+    const fitDialogs=()=>{
+      const {top,bottom}=window.frameElement.getBoundingClientRect();
+      const start=Math.max(0,60-top);
+      const end=Math.max(0,bottom-parent.innerHeight);
+      const style=document.documentElement.style;
+      style.setProperty('--dialog-start',start+'px');
+      style.setProperty('--dialog-end',end+'px');
+      style.setProperty('--dialog-height',Math.max(180,innerHeight-start-end)+'px');
+    };
+    fitDialogs();
+    document.addEventListener('beforetoggle',fitDialogs,true);
+    window.addEventListener('resize',fitDialogs);
+    parent.addEventListener('resize',fitDialogs);
+    parent.addEventListener('scroll',fitDialogs,true);
+    window.addEventListener('pagehide',()=>{
+      parent.removeEventListener('resize',fitDialogs);
+      parent.removeEventListener('scroll',fitDialogs,true);
+    });
+  }
   window.addEventListener('message',e=>{
     if(e.source!==window.parent||e.origin!==location.origin||e.data.type!=='streamlit:render')return;
     const args=e.data.args;

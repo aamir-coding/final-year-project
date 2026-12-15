@@ -123,13 +123,13 @@ caption{text-align:left;color:var(--muted);font-size:14px;padding-block:var(--sp
 #pipeline button[aria-pressed=true]{color:var(--blue);border-color:var(--blue);background:var(--tint)}
 summary{cursor:pointer;font-size:16px;padding:var(--space-md) 0}
 details{border-bottom:1px solid var(--line)}
-dialog{width:min(92%,510px);max-height:90dvh;background:var(--sheet);color:var(--ink);border:0;border-radius:18px;padding:28px;overflow-y:auto}
+dialog{width:min(92%,510px);inset-block:var(--dialog-start,0) var(--dialog-end,0);max-height:calc(var(--dialog-height,100dvh) * .9);background:var(--sheet);color:var(--ink);border:0;border-radius:18px;padding:28px;overflow-y:auto}
 dialog::backdrop{background:var(--glaze);backdrop-filter:blur(4px)}
 dialog[open]{animation:open var(--dur-short) var(--ease-out)}
 @keyframes open{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 dialog [data-close]{margin-left:auto}
 #note [data-close]{float:right}
-#inspect{width:min(94%,85dvh);padding:var(--space-sm);max-height:96dvh}
+#inspect{width:min(94%,calc(var(--dialog-height,100dvh) * .85));padding:var(--space-sm);max-height:calc(var(--dialog-height,100dvh) * .96)}
 #inspect .viewer{margin-top:var(--space-xs)}
 #inspect #enlarge{display:none}
 #upload{width:min(94%,680px)}
