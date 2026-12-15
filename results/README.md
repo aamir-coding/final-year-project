@@ -14,6 +14,13 @@ Start with [the interpretation and limitations](../docs/RESULTS.md). Every main 
 
 ## Reading a result
 
+From the repository root, run `python scripts/verify_results.py` with Python 3.10 or later.
+The script uses only the standard library. It checks patient and lesion ID separation,
+the lock against the manifest, the saved prediction keys and labels, and the mean and
+sample standard deviation of macro-F1, balanced accuracy, malignant sensitivity and
+macro-F1 drops. It expects the published set of 39 prediction files. It reads saved
+class assignments without loading weights, running inference or changing any results.
+
 For example, [gated seed 3 on the test split](eval/gated_s3_1bd64f00_test_summary.csv) has a macro-F1 of 0.641 at 0% additional masking on all images. In the [aggregate table](paper/results_test.csv), select `main`, `gated`, `all`, `0.0` and `macro_f1` to find the three-seed mean of 0.623.
 
 | Grid | Training configuration | Evaluation |
