@@ -1,5 +1,10 @@
 # Missingness-Aware Multimodal Gating for Skin Lesion Classification
 
+**[Try Lesion Lab](studio/README.md)** — Download or clone this repository and open
+`studio/web/index.html` locally to explore six validation examples, compare Grad-CAM++ overlays
+and mask questionnaire answers. The examples work offline. New uploads require the trained
+inference export, which is excluded from this repository.
+
 B.Tech project, Team 26PB67, Department of Computer Science and Engineering, Ramaiah University of
 Applied Sciences. Team: Aamir Mohammed Khan, Chirag G K, Giridhar Prabhu. Guide: Dr. Sahana P Shankar.
 Co-guide: Mr. Deepak Varadam.
@@ -136,6 +141,7 @@ src/mamg/            the package
   figures.py         paper tables and figures from the committed CSVs
   demo.py            single-image inference and the inference-checkpoint export for the demo
 app/                 the Gradio demo and its deployment notes
+studio/              Lesion Lab viewer, validation case builder and live inference adapters
 configs/             default.yaml holds every setting; colab.yaml and local.example.yaml only change paths
 splits/              the committed patient-level split
 results/             every run, sweep, comparison, XAI curve and the test lock (CSV)
