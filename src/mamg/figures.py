@@ -224,7 +224,7 @@ def fig_masking(table: pd.DataFrame, pcfg: dict, split: str, out_dir: Path) -> l
             ax.plot(x, d["mean"], marker="o", color=PALETTE[m], label=pcfg["model_labels"][m])
             ax.fill_between(x, d["mean"] - d["std"], d["mean"] + d["std"], color=PALETTE[m], alpha=0.15, lw=0)
         ax.set_title(pcfg["subset_labels"][subset])
-        ax.set_xlabel("Questionnaire fields hidden at inference (%)")
+        ax.set_xlabel("Recorded answers masked (%)")
         ax.set_ylabel(f"Macro-F1 ({split})")
         ax.set_xticks(sorted(t["missingness"].unique() * 100))
     handles, labels = np.atleast_1d(axes)[0].get_legend_handles_labels()
@@ -257,8 +257,8 @@ def fig_drop_reduction(comp: pd.DataFrame, pcfg: dict, split: str, out_dir: Path
         ax.set_yticks(y)
         ax.set_yticklabels(labels, fontsize=7)
         ax.set_title(pcfg["subset_labels"][subset])
-    fig.supxlabel("Reduction in macro-F1 drop vs. comparator (> 0: MAMG degrades less). "
-                  "Filled orange: 95% CI above 0; filled grey: 95% CI below 0", fontsize=8)
+    fig.supxlabel("Reduction in macro-F1 drop relative to baseline (positive favours MAMG)\n"
+                  "Orange fill indicates a 95% CI above zero and grey fill indicates one below zero", fontsize=8)
     return _save(fig, out_dir / f"fig_drop_reduction_{split}", pcfg["dpi"])
 
 
@@ -268,7 +268,7 @@ def fig_gate(table: pd.DataFrame, pcfg: dict, split: str, out_dir: Path) -> list
     fig, axes = plt.subplots(1, len(pcfg["subsets"]), figsize=(7.2, 2.8), sharey=True, layout="constrained")
     for ax, subset in zip(np.atleast_1d(axes), pcfg["subsets"]):
         for grid, style, label in (("main", {"marker": "o"}, "trained on all rows"),
-                                   ("ablation", ABLATION_STYLE, "trained on complete rows only"),
+                                   ("ablation", ABLATION_STYLE, "trained on near-complete rows"),
                                    ("no_ratio", NO_RATIO_STYLE, "gate without the missing fraction")):
             d = t[(t["grid"] == grid) & (t["subset"] == subset)].sort_values("missingness")
             if d.empty:
@@ -277,7 +277,7 @@ def fig_gate(table: pd.DataFrame, pcfg: dict, split: str, out_dir: Path) -> list
             ax.plot(x, d["mean"], color=PALETTE["gated"], label=label, **style)
             ax.fill_between(x, d["mean"] - d["std"], d["mean"] + d["std"], color=PALETTE["gated"], alpha=0.12, lw=0)
         ax.set_title(pcfg["subset_labels"][subset])
-        ax.set_xlabel("Questionnaire fields hidden at inference (%)")
+        ax.set_xlabel("Recorded answers masked (%)")
         ax.set_ylabel("Mean gate value")
     np.atleast_1d(axes)[0].legend(frameon=False, fontsize=8)
     return _save(fig, out_dir / f"fig_gate_{split}", pcfg["dpi"])
