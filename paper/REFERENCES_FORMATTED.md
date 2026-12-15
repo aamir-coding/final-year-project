@@ -1,18 +1,4 @@
-# Reference list for the chapter (verified, numbered by first citation)
-
-Style copied from the department's senior paper (Mahesh et al., EPJ Web of Conferences 367, 04004):
-numbered, "Surname, I., et al. (Year). Title. Journal, Volume(Issue), pages." — one or two authors
-written in full, three or more as first author + "et al.". Re-format if the chosen book has its own style.
-
-**Verification (2026-11-07):** entries 1–33 and 35 checked against Crossref (DOI registry):
-authors, year, title, venue, volume, issue and pages. Entries 12, 29, 30, 32, 34 (conference papers
-without DOIs) checked against OpenAlex for authors, title and year; their proceedings volume/pages
-are the standard published ones. Corrections against the old `REFERENCES.md`: Ma et al. 2022 pages
-are 18156–18165; focal loss (IEEE proceedings) pages 2999–3007; Watson et al. 2026 is article 277;
-Kushanoor & Sahay is in Medical Image Analysis 115, dated January 2027 (online 2026).
-Rubin (1976) is not cited in the chapter and is left out.
-
-## List
+# References
 
 1. Arnold, M., et al. (2022). Global burden of cutaneous melanoma in 2020 and projections to 2040. JAMA Dermatology, 158(5), 495-503.
 2. Pacheco, A. G. C., et al. (2020). PAD-UFES-20: A skin lesion dataset composed of patient data and clinical images collected from smartphones. Data in Brief, 32, 106221.
@@ -49,28 +35,3 @@ Rubin (1976) is not cited in the chapter and is left out.
 33. Lin, T.-Y., et al. (2017). Focal loss for dense object detection. In Proceedings of the IEEE International Conference on Computer Vision (ICCV), 2999-3007.
 34. Loshchilov, I., & Hutter, F. (2019). Decoupled weight decay regularization. In Proceedings of the International Conference on Learning Representations (ICLR).
 35. Efron, B., & Tibshirani, R. J. (1993). An introduction to the bootstrap. Chapman & Hall.
-
-## Old citation → new number (for `Missingness equation.docx`)
-
-| In the text now | Replace with |
-|---|---|
-| [Arnold 2022] | [1] |
-| [D] | [2] |
-| [MetaBlock 2021], [Pacheco 2021] | [3] |
-| [MetaBlock 2021; 2; 9; 11] | [3–6] |
-| [1; 5; 13; 14] | [7–10] |
-| [10] | [11] |
-| [Tan 2019] | [12] |
-| deck 3, 4, 6, 8, 7, 12, 15 | 13, 14, 15, 16, 17, 18, 19 |
-| [16–19] | [20–23] |
-| [20] | [24] |
-| [Mahesh 2026] | [25] |
-| [Neverova 2016] | [26] |
-| [Selvaraju 2017; Chattopadhay 2018] | [27, 28] |
-| [Petsiuk 2018] | [29] |
-| [Hooker 2019] | [30] |
-| [Geirhos 2020] | [31] |
-| [Vaswani 2017] | [32] |
-| [Lin 2017] | [33] |
-| [Loshchilov 2019] (Table 3) | [34] |
-| [Efron 1993] | [35] |

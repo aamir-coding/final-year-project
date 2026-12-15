@@ -1,4 +1,4 @@
-"""Build paper/MAMG_equations.docx: every chapter equation as a native, numbered Word equation.
+"""Build paper/MAMG_equations.docx: each model and evaluation equation as a native, numbered Word equation.
 
     python paper/make_equations_docx.py
 
@@ -91,55 +91,55 @@ def Rd(*exp):
 def eqs():
     d, N = mi("d"), mi("N")
     tok = [
-        ("Visual tokens (§3.4)",
+        ("Visual tokens",
          row(mi("V"), mo("="), fn("flatten"),
              fence(row(sub(mi("W"), row(mn("1"), TIMES, mn("1"))), mo("\u2217"), fn("EffNet"), fence(mi("x")))),
              IN, Rd(N, TIMES, d), QUAD, N, mo("="), mn("49"), COMMA, d, mo("="), mn("256"))),
-        ("Global image vector (§3.4)",
+        ("Global image vector",
          row(Z, mo("="), frac(mn("1"), N), nary("\u2211", row(mi("i"), mo("="), mn("1")), N), sub(mi("v"), mi("i")),
              IN, Rd(d))),
-        ("Encoded questionnaire (§3.3)",
+        ("Encoded questionnaire",
          row(mi("t"), mo("="),
              fence(row(sub(mi("E"), mn("1")), fence(sub(mi("c"), mn("1"))), SEMI, DOTS, SEMI,
                        sub(mi("E"), mn("18")), fence(sub(mi("c"), mn("18"))), SEMI, mi("u"), SEMI, mi("m")), "[", "]"),
              IN, Rd(mn("150")), QUAD, sub(mi("c"), mi("j")), mo("="), mn("0"),
              text("\u2002if field\u2002"), mi("j"), text("\u2002is not recorded"))),
-        ("Questionnaire embedding (§3.5)",
+        ("Questionnaire embedding",
          row(mi("q"), mo("="), sub(mi("W"), mn("3")), mi("\u03c6"),
              fence(row(sub(mi("W"), mn("2")), mi("\u03c6"),
                        fence(row(sub(mi("W"), mn("1")), mi("t"), mo("+"), sub(mi("b"), mn("1")))),
                        mo("+"), sub(mi("b"), mn("2")))),
              mo("+"), sub(mi("b"), mn("3")), IN, Rd(d), QUAD, mi("\u03c6"), mo("="), fn("GELU"))),
-        ("Missing-field ratio (§3.5)",
+        ("Missing-field ratio",
          row(mi("r"), mo("="), frac(mn("1"), mi("F")), nary("\u2211", row(mi("f"), mo("="), mn("1")), mi("F")),
              fence(row(mn("1"), mo("\u2212"), sub(mi("o"), mi("f")))), QUAD, mi("F"), mo("="), mn("21"))),
-        ("Attention head k (§3.6)",
+        ("Attention head k",
          row(sub(fn("head"), mi("k")), mo("="), fn("softmax"),
              fence(frac(row(fence(row(mi("q"), subsup(mi("W"), mi("k"), mi("Q")))),
                             sup(fence(row(mi("V"), subsup(mi("W"), mi("k"), mi("K")))), mi("T"))),
                         sqrt(sub(mi("d"), mi("h"))))),
              mi("V"), subsup(mi("W"), mi("k"), mi("V")), QUAD,
              mi("k"), mo("="), mn("1"), CSP, DOTS, CSP, mn("4"), COMMA, sub(mi("d"), mi("h")), mo("="), mn("64"))),
-        ("Attention output (§3.6)",
+        ("Attention output",
          row(mi("a"), mo("="),
              fence(row(sub(fn("head"), mn("1")), SEMI, DOTS, SEMI, sub(fn("head"), mn("4"))), "[", "]"),
              sup(mi("W"), mi("O")), IN, Rd(d))),
-        ("Gate (§3.6)",
+        ("Gate",
          row(mi("g"), mo("="), mi("\u03c3"),
              fence(row(sup(mi("w"), mi("T")), fence(row(mi("q"), SEMI, mi("r")), "[", "]"), mo("+"), mi("b"))),
              IN, fence(row(mn("0"), CSP, mn("1"))))),
-        ("Fusion (§3.6)",
+        ("Fusion",
          row(mi("h"), mo("="), Z, mo("+"), mi("g"), mo("\u00b7"), mi("a"))),
-        ("Classifier (§3.6)",
+        ("Classifier",
          row(PHAT, mo("="), fn("softmax"),
              fence(row(sub(mi("W"), mi("c")), fn("Dropout"), fence(mi("h")), mo("+"), sub(mi("b"), mi("c")))),
              QUAD, sub(mi("W"), mi("c")), IN, Rd(mn("6"), TIMES, d))),
-        ("Late-fusion and imputation baselines (§3.7)",
+        ("Late-fusion and imputation baselines",
          row(PHAT, mo("="), fn("softmax"),
              fence(row(subsup(mi("W"), mi("c"), mo("\u2032")), fn("Dropout"),
                        fence(fence(row(Z, SEMI, mi("q")), "[", "]")), mo("+"), subsup(mi("b"), mi("c"), mo("\u2032")))),
              QUAD, subsup(mi("W"), mi("c"), mo("\u2032")), IN, Rd(mn("6"), TIMES, mn("2"), d))),
-        ("Class-weighted focal loss (§3.8)",
+        ("Class-weighted focal loss",
          row(mi("\u2112"), mo("="),
              frac(row(nary("\u2211", row(mi("i"), mo("="), mn("1")), mi("B")), sub(mi("w"), sub(mi("y"), mi("i"))),
                       sup(fence(row(mn("1"), mo("\u2212"), sub(PHAT, row(mi("i"), COMMA, sub(mi("y"), mi("i")))))),
@@ -148,20 +148,20 @@ def eqs():
                                 sub(PHAT, row(mi("i"), COMMA, sub(mi("y"), mi("i"))))))),
                   row(nary("\u2211", row(mi("i"), mo("="), mn("1")), mi("B")), sub(mi("w"), sub(mi("y"), mi("i"))))),
              QUAD, mi("\u03b3"), mo("="), mn("2"))),
-        ("Answers hidden at rate \u03c1 (§4.1)",
+        ("Answers hidden at rate \u03c1",
          row(sub(mi("k"), mi("i")), fence(mi("\u03c1")), mo("="),
              fence(row(mi("\u03c1"), subsup(mi("n"), mi("i"), fn("obs")), mo("+"), frac(mn("1"), mn("2"))),
                    "\u230a", "\u230b"),
              QUAD, mi("\u03c1"), IN,
              fence(row(mn("0"), CSP, mn("0.1"), CSP, mn("0.3"), CSP, mn("0.5")), "{", "}"))),
-        ("Drop in macro-F1 (§4.2)",
+        ("Drop in macro-F1",
          row(sub(mi("\u0394", upright=True), mi("A")), fence(mi("\u03c1")), mo("="),
              sub(fn("F1"), mi("A")), fence(mn("0")), mo("\u2212"), sub(fn("F1"), mi("A")), fence(mi("\u03c1")))),
-        ("Drop reduction (§4.2)",
+        ("Drop reduction",
          row(sub(mi("D"), row(mi("A"), COMMA, mi("B"))), fence(mi("\u03c1")), mo("="),
              sub(mi("\u0394", upright=True), mi("B")), fence(mi("\u03c1")), mo("\u2212"),
              sub(mi("\u0394", upright=True), mi("A")), fence(mi("\u03c1")))),
-        ("Deletion / insertion AUC (§3.9)",
+        ("Deletion / insertion AUC",
          row(fn("AUC"), mo("="), subsup(mo("\u222b"), mn("0"), mn("1")),
              sub(mi("p"), mi("c")), fence(sup(mi("x"), fence(mi("\u03c4")))), mi("d", upright=True), mi("\u03c4"),
              mo("\u2248"), nary("\u2211", row(mi("s"), mo("="), mn("1")), mi("S")),
@@ -169,17 +169,17 @@ def eqs():
                       mo("+"), sub(mi("p"), mi("c")), fence(sup(mi("x"), fence(mi("s"))))),
                   row(mn("2"), mi("S"))),
              QUAD, mi("S"), mo("="), mn("20"))),
-        ("Faithfulness gains (§3.9)",
+        ("Faithfulness gains",
          row(sub(mi("G"), fn("ins")), mo("="), subsup(fn("AUC"), fn("ins"), fn("sal")), mo("\u2212"),
              subsup(fn("AUC"), fn("ins"), fn("rand")), COMMA, QUAD,
              sub(mi("G"), fn("del")), mo("="), subsup(fn("AUC"), fn("del"), fn("rand")), mo("\u2212"),
              subsup(fn("AUC"), fn("del"), fn("sal")))),
-        ("Macro-F1 (§4.2, optional)",
+        ("Macro-F1",
          row(text("Macro-F1"), mo("="), frac(mn("1"), mi("K")), nary("\u2211", row(mi("k"), mo("="), mn("1")), mi("K")),
              frac(row(mn("2"), sub(mi("P"), mi("k")), sub(mi("R"), mi("k"))),
                   row(sub(mi("P"), mi("k")), mo("+"), sub(mi("R"), mi("k")))),
              QUAD, mi("K"), mo("="), mn("6"))),
-        ("Malignant sensitivity (§4.2, optional)",
+        ("Malignant sensitivity",
          row(sub(fn("Sens"), fn("mal")), mo("="),
              frac(fence(fence(row(mi("i"), mo(":"), sub(mi("y"), mi("i")), IN, mi("\u2133"), COMMA,
                                   sub(hat(mi("y")), mi("i")), IN, mi("\u2133")), "{", "}"), "|", "|"),
@@ -217,19 +217,17 @@ def main():
     style = doc.styles["Normal"]
     style.font.name, style.font.size = "Times New Roman", Pt(11)
 
-    title = doc.add_paragraph().add_run("MAMG chapter equations (native Word equations)")
+    title = doc.add_paragraph().add_run("MAMG model and evaluation equations")
     title.bold, title.font.size = True, Pt(14)
     doc.add_paragraph(
-        "How to use: each equation is a one-row borderless table (empty | equation | number), the usual "
-        "way to number display equations in Word. Select the whole row (hover just left of the row "
-        "and click), copy, and paste it into the chapter directly after the sentence that introduces it. "
-        "If you leave some equations out, renumber the rest by editing the number. Symbols match Fig. 1: "
-        "use z_img (not v-bar) for the global image vector. Same content as "
-        "paper/FIGURES_AND_EQUATIONS.md.")
+        "The global image vector is the mean of 49 visual tokens. A learned gate scales the "
+        "attention update. Forcing that gate to zero recovers the same network’s image path. "
+        "With an empty questionnaire, the learned gate can still be nonzero.")
     widths = (Cm(1.5), Cm(13.0), Cm(1.5))
     for i, (label, body) in enumerate(eqs(), start=1):
         cap = doc.add_paragraph()
-        r = cap.add_run(f"Eq. {i}: {label}")
+        cap.paragraph_format.keep_with_next = True
+        r = cap.add_run(f"Eq. {i}   {label}")
         r.bold, r.font.size = True, Pt(9)
         cap.paragraph_format.space_before, cap.paragraph_format.space_after = Pt(8), Pt(0)
         t = doc.add_table(rows=1, cols=3)
