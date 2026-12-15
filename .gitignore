@@ -7,6 +7,9 @@ checkpoints/
 *.zip
 # secrets
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 kaggle.json
 **/kaggle.json
 # scratch / synthetic outputs (never results)
@@ -18,9 +21,14 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 .venv/
+.studio-env/
 build/
 dist/
 .ipynb_checkpoints/
+
+# Local data transfers and generated outputs
+/shared_by_teammate/
+/output/
 
 # machine-specific config (paths outside the repo)
 configs/local.yaml
