@@ -1,211 +1,152 @@
 # Missingness-Aware Multimodal Gating for Skin Lesion Classification
 
-**[Try Lesion Lab](studio/README.md)** — Download or clone this repository and open
-`studio/web/index.html` locally to explore six validation examples, compare Grad-CAM++ overlays
-and mask questionnaire answers. The examples work offline. New uploads require the trained
-inference export, which is excluded from this repository.
+How much performance does a classifier lose when a patient can answer only part of a questionnaire? We compare four models that classify smartphone images of skin lesions on PAD-UFES-20. Our model, MAMG, uses questionnaire answers to query features in the image and a learned gate to scale the resulting update.
 
-B.Tech project, Team 26PB67, Department of Computer Science and Engineering, Ramaiah University of
-Applied Sciences. Team: Aamir Mohammed Khan, Chirag G K, Giridhar Prabhu. Guide: Dr. Sahana P Shankar.
-Co-guide: Mr. Deepak Varadam.
+**B.Tech project · Team 26PB67 · Computer Science and Engineering · Ramaiah University of Applied Sciences**
 
-In smartphone teledermatology a clinical photo arrives together with a short patient questionnaire
-(age, lesion site, itching, bleeding, growth, family history and so on), and in practice the
-questionnaire is often only partly filled in. This project classifies skin lesions from the photo
-and whatever questionnaire answers exist. A learned per-patient gate decides how much the
-questionnaire branch is allowed to change the prediction:
+Aamir Mohammed Khan, Chirag G K and Giridhar Prabhu
 
+Guide Dr. Sahana P Shankar · Co-guide Mr. Deepak Varadam
+
+## Try Lesion Lab
+
+[Download the repository](https://github.com/aamir-coding/final-year-project/archive/refs/heads/main.zip), extract it and open `studio/web/index.html` in a browser. Keep the files in that folder together. The six curated validation examples and study results work offline without Python or weights.
+
+![Lesion Lab showing a validation case and Grad-CAM++ overlay](figures/lesion_lab.png)
+
+1. Open **Case 02** and reveal the recorded label.
+2. Change masking from 0% to 50%. With this mask, the prediction changes from basal cell carcinoma to actinic keratosis. Drag the divider to compare the image and Grad-CAM++ overlay.
+3. Choose **Gate off** to inspect the same network's image path. Open **Study results** to compare separately trained models across three seeds.
+
+[Lesion Lab guide](studio/README.md) · [Results and discussion](docs/RESULTS.md) · [Results index](results/README.md) · [Experiment records](docs/PROVENANCE.md) · [Design decisions](DECISIONS.md)
+
+New uploads require a trusted inference export. Lesion Lab supports a local server and a private Streamlit deployment. The [earlier Gradio interface](app/README.md) demonstrates single-image inference. Use only permitted, de-identified examples. This is a research prototype with uncalibrated class scores and no clinical validation.
+
+## Model
+
+![MAMG architecture](figures/diagrams/MAMG_architecture.png)
+
+EfficientNet-B0 produces 49 visual tokens. Their mean is the global image vector. A questionnaire embedding queries those tokens through four-head attention. A sigmoid gate takes the embedding and the fraction of missing fields as inputs.
+
+```text
+gate  = sigmoid(W [questionnaire_embedding, missing_fraction] + b)
+fused = image_global + gate * attention_output
 ```
-fused = image_global + g * attention_out,    g = sigmoid(W [metadata_embedding, missing_fraction] + b)
-```
 
-With g = 0 the model is exactly the image-only model, so an empty questionnaire cannot push the
-prediction somewhere arbitrary. The model (MAMG) is compared with an image-only model, late fusion and
-mean/mode imputation, all with the same EfficientNet-B0 backbone, the same patient-level split and the
-same training recipe.
-
-![Architecture](figures/diagrams/MAMG_architecture.png)
-
-## Project status
-
-All four synopsis objectives are complete, the held-out test set has been evaluated once, and the
-results are in `results/`. The design and decision log is in `DECISIONS.md`.
-
-| Objective (synopsis) | Done | Evidence |
-|---|---|---|
-| OB1. A model that combines the image and an incomplete questionnaire | yes | `src/mamg/models.py`; `tests/test_gate_zero.py` checks that g = 0 gives the image-only output exactly |
-| OB2. Train and compare against standard baselines | yes | 4 models x 3 seeds plus a 2-model x 3-seed ablation (`results/runs.csv`), validation and one-time test (`results/eval/`), paired comparisons (`results/compare/`) |
-| OB3. Reliability with missing information | yes | 0/10/30/50% masking sweeps on both splits and both subsets (`results/paper/results_*.csv`, `drop_*.csv`), paired degradation tests |
-| OB4. Transparency of the decisions | yes | Grad-CAM++ deletion/insertion AUC against a random pixel order (`results/xai/`, `results/paper/xai_gain.csv`), overlays at 0% and 50% masking (`figures/fig_gradcam_examples.png`) |
-
-| Milestone | Date |
-|---|---|
-| Pipeline, tests, data and patient-level split | 12 Oct 2026 |
-| Design decisions settled, GPU training set up | 16 Oct 2026 |
-| 4 models x 3 seeds, validation sweeps, paired comparisons | 17 Oct 2026 |
-| Ablation seeds 2-3, explainability, efficiency, test-set pre-registration | 6 Nov 2026 |
-| One-time test evaluation of all 18 checkpoints | 6 Nov 2026 |
-| Gate variant without the missing fraction (validation), demo app, results write-up | 14 Dec 2026 |
+Forcing the gate to zero removes the attention update and recovers the image path of this network. **An empty form can still produce a nonzero gate.** The independent image-only baseline has its own trained weights. The [gate test](tests/test_gate_zero.py) checks equality with the same encoder and head weights. The gate scales a feature vector and does not measure reliability.
 
 ## Data
 
-[PAD-UFES-20](https://doi.org/10.1016/j.dib.2020.106221) (Pacheco et al., 2020; Mendeley Data, CC BY 4.0):
-2,298 smartphone images of 1,641 lesions from 1,373 patients, six diagnoses (ACK, BCC, MEL, NEV, SCC, SEK;
-BCC, MEL and SCC are malignant), 21 questionnaire fields used as input. The data is not redistributed here.
+[PAD-UFES-20](https://data.mendeley.com/datasets/zr7vgbcyr2/1) has 2,298 images, 1,373 patient IDs, 1,641 distinct lesion IDs and six labels (ACK, BCC, MEL, NEV, SCC, SEK). We use 18 categorical fields and three numeric fields. The split groups by both patient and lesion ID, including reused lesion IDs. [Split assignments](splits/split_seed42.csv) have zero overlap of either ID across splits.
 
-One property of this dataset shapes the whole evaluation: 13 questionnaire fields are missing
-together in 804 rows (35%), and **all 804 are benign**. A model can learn "blank questionnaire means
-benign" without looking at the lesion. Every result is therefore reported on all patients and on
-the 1,494 patients with a complete questionnaire, and the complete-questionnaire subset is the main
-setting for the missing-data experiments (`results/missingness_by_class.csv`, `DECISIONS.md`).
+| Split | Images | Patient IDs | Initially near-complete images | Patient IDs in that subset |
+|---|---:|---:|---:|---:|
+| Training | 1,589 | 960 | 1,023 | 557 |
+| Validation | 364 | 214 | 228 | 119 |
+| Test | 345 | 199 | 243 | 118 |
+| Total | 2,298 | 1,373 | 1,494 | 794 |
 
-The split is grouped by patient and lesion (union-find over both ids, then `StratifiedGroupKFold`):
-1,589 / 364 / 345 images for train / validation / test, with zero patient or lesion overlap, checked
-whenever a split is created or loaded (`splits/split_seed42.csv`).
+“Initially near-complete” (`complete_metadata`) allows at most two missing fields before masking. Of these 1,494 images, 1,474 have all 21 fields recorded. The remaining 804 images in the dataset lack the same 13-field block. All 804 are outside the project's malignant group (BCC, MEL, SCC). Missingness itself can therefore predict group membership. We study both all images and the near-complete subset to examine that shortcut.
+
+The full raw dataset and model weights are excluded. We publish dataset IDs, labels, predictions, aggregate results and derived examples, including six centre crops and 24 heatmap overlays. Images are adapted from Pacheco et al. (2020), [PAD-UFES-20, version 1](https://data.mendeley.com/datasets/zr7vgbcyr2/1), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). [Dataset paper](https://doi.org/10.1016/j.dib.2020.106221).
 
 ## Results
 
-Mean ± standard deviation over three training seeds. Macro-F1 is the headline metric; malignant
-sensitivity is the share of BCC/MEL/SCC images predicted as any malignant class. MEL has only 6
-validation and 7 test images, so its recall is not interpreted.
+**Imputation had the highest average test macro-F1 across all images. MAMG had the smallest average drop among the three multimodal models.** Macro-F1 counts images and weights the six classes equally. Below are means over three training seeds. Percentages indicate the share of recorded fields additionally masked. Drops use unrounded scores.
 
-**Test set, one evaluation per checkpoint** (`results/paper/results_test.csv`, `drop_test.csv`)
+| Model | All images, 0% | All images, 50% | Near-complete, 0% | Near-complete, 50% | Near-complete drop ± SD |
+|---|---:|---:|---:|---:|---:|
+| Image only | 0.586 | 0.586 | 0.503 | 0.503 | 0.000 |
+| Late fusion | 0.639 | 0.606 | 0.545 | 0.527 | 0.018 ± 0.004 |
+| Imputation | **0.653** | **0.623** | 0.554 | 0.516 | 0.039 ± 0.017 |
+| MAMG | 0.623 | 0.608 | 0.545 | **0.534** | 0.012 ± 0.015 |
 
-| Model | Macro-F1, all patients | Macro-F1, complete questionnaire | Malignant sensitivity | Macro-F1 drop at 50% hidden, complete questionnaire |
-|---|---|---|---|---|
-| Image only | 0.586 ± 0.028 | 0.503 ± 0.041 | 0.784 ± 0.032 | 0 (does not use the questionnaire) |
-| Late fusion | 0.639 ± 0.013 | 0.545 ± 0.033 | 0.850 ± 0.026 | 0.018 ± 0.004 |
-| Imputation | 0.653 ± 0.013 | 0.554 ± 0.012 | 0.846 ± 0.029 | 0.039 ± 0.017 |
-| MAMG (gated) | 0.623 ± 0.053 | 0.545 ± 0.046 | 0.863 ± 0.022 | 0.012 ± 0.015 |
+![Test macro-F1 as recorded answers are hidden, with bands showing one standard deviation across three seeds](figures/fig_masking_test.png)
 
-**Validation set** (`results/paper/results_val.csv`, `drop_val.csv`)
+- **Uncertainty.** All six seed-specific 95% paired intervals for the drop advantage over late fusion and imputation include zero at 50% masking on near-complete test images. The smaller average drop is descriptive. The image-only baseline never uses the masked fields.
+- **Gate behaviour.** On near-complete images, mean gate values rose with masking for all three main seeds on both splits. This is consistent with a dataset shortcut. Training only on near-complete images also changes the training size and class mix, so the ablation cannot isolate the cause.
+- **Sensitivity.** MAMG detected 86.3% of images in the malignant group at 0% additional masking, averaged over seeds. An SCC classified as BCC counts as detected in this metric, while SCC recall was only 0.33. Just seven test images from five patient IDs were labelled melanoma.
+- **Explanations.** MAMG and image-only had positive insertion gains with 95% intervals above zero at both endpoints. No model beat random deletion. The [explainability study](results/paper/xai_gain_ci.csv) used 100 validation images.
+- **Demo.** The validation-selected gated seed 3 scored 0.641 on all test images at 0% additional masking. The study table reports the three-seed mean. The [29.8 ms latency](results/efficiency.csv) covers one CPU forward pass. The interactive app also performs preprocessing, repeated masking and heatmap generation.
 
-| Model | Macro-F1, all patients | Macro-F1, complete questionnaire | Macro-F1 drop at 50% hidden, complete questionnaire |
-|---|---|---|---|
-| Image only | 0.636 ± 0.033 | 0.512 ± 0.034 | 0 |
-| Late fusion | 0.727 ± 0.010 | 0.612 ± 0.021 | 0.074 ± 0.033 |
-| Imputation | 0.715 ± 0.009 | 0.598 ± 0.013 | 0.073 ± 0.007 |
-| MAMG (gated) | 0.683 ± 0.005 | 0.551 ± 0.014 | 0.028 ± 0.033 |
+See [validation and test tables](docs/RESULTS.md), [per-class recall](results/paper/per_class_test.csv), [paired comparisons](results/compare/) and [checkpoint history](docs/PROVENANCE.md). The team recorded one test evaluation each for 12 main and six ablation checkpoints. The later gate variant without the missing fraction is exploratory and validation-only.
 
-The full write-up (evaluation method, per-class recall, paired tests, explainability, cost and a
-comparison with published PAD-UFES-20 results) is in [`docs/RESULTS.md`](docs/RESULTS.md).
+## Verify the published results
 
-What the results support:
+[Open the Colab walkthrough](https://colab.research.google.com/github/aamir-coding/final-year-project/blob/main/colab/MAMG_colab.ipynb) or run this command from the project root with Python 3.10 or later.
 
-- Every model that uses the questionnaire beats the image-only model, on both splits.
-- With a complete questionnaire, MAMG is less accurate than late fusion and imputation.
-- As answers are hidden, MAMG loses the least macro-F1 on average on both splits, and keeps the highest
-  malignant sensitivity at 50% hidden on test (0.855, against 0.826 for late fusion and 0.794 for
-  imputation). Paired, patient-clustered bootstrap tests confirm the smaller drop only for individual
-  training seeds, and not for the same seeds on validation and test (`results/compare/`), so this is a
-  consistent tendency rather than a proven difference.
-- The gate learned the dataset's shortcut: on complete questionnaires it opens wider as answers are
-  hidden, in 3 of 3 seeds on both splits. Retrained without the blank-questionnaire rows, it closes
-  as intended in 2 of 3 seeds (`figures/fig_gate_test.png`). Taking the missing fraction away from
-  the gate (validation only, 3 seeds) keeps the accuracy and halves the average drop, but the gate
-  still opens slightly wider on complete questionnaires: the questionnaire embedding carries the
-  missing pattern as well (`docs/RESULTS.md`, section 5).
-- Grad-CAM++ insertion: MAMG's maps beat a random pixel order, with patient-clustered 95% intervals
-  above zero (+0.091 [+0.058, +0.125] AUC at 0% hidden, +0.066 [+0.036, +0.099] at 50%); late fusion
-  and imputation do not. In the deletion test no model beats the random order, which is attributed to
-  flat-colour deletion producing out-of-distribution images (`results/paper/xai_gain_ci.csv`).
-- Cost (`results/efficiency.csv`, one CPU thread, batch 1): MAMG has 4.77 M parameters (+0.43 M over
-  image-only) and 0.421 GMACs, with a median latency of 29.8 ms against 29.0 ms for image-only.
-
-## Demo app
-
-`app/app.py` is a Gradio page: upload a lesion photo, answer any of the 21 questionnaire items
-(the rest stay "Not recorded"), and see the six class probabilities, the probability of a malignant
-lesion, the gate value, the same network's prediction with the gate forced to 0, and a Grad-CAM++
-heatmap. On a laptop CPU it answers in about 0.3 s per image (about 1 s for the first request) and can be deployed as a Hugging Face Space;
-see `app/README.md`. It is a research prototype and gives no diagnosis.
-
-```bash
-pip install gradio==6.33.0
-python -m mamg.demo --export <checkpoints>/gated_s3_1bd64f00/best.pt --out <checkpoints>/gated_s3_1bd64f00/inference.pt
-python app/app.py
+```sh
+python scripts/verify_results.py
 ```
 
-## Repository layout
-
-```
-src/mamg/            the package
-  data.py            loading, patient/lesion-grouped split, train-only preprocessing, datasets
-  masking.py         one masking code path for training dropout and the evaluation sweep
-  models.py          ImageOnly, LateFusion, ImputeFusion, GatedCrossAttention (MAMG)
-  train.py           focal loss, minority oversampling, modality dropout, AMP, early stopping, exact resume
-  evaluate.py        validation sweep and the locked one-time test (--final-test)
-  stats.py           patient-clustered bootstrap CIs and paired differences
-  compare.py         paired level and degradation tests between two runs
-  xai_eval.py        Grad-CAM++ deletion/insertion faithfulness and the efficiency table
-  figures.py         paper tables and figures from the committed CSVs
-  demo.py            single-image inference and the inference-checkpoint export for the demo
-app/                 the Gradio demo and its deployment notes
-studio/              Lesion Lab viewer, validation case builder and live inference adapters
-configs/             default.yaml holds every setting; colab.yaml and local.example.yaml only change paths
-splits/              the committed patient-level split
-results/             every run, sweep, comparison, XAI curve and the test lock (CSV)
-figures/             result figures and the architecture diagrams
-paper/               equations (Word) and the verified reference list
-colab/, docs/        Google Colab runner and its guide
-tests/               96 tests, including leakage, gate-zero, resume and test-lock checks
-```
+The checker uses the standard library and reads 39 prediction files. It verifies split IDs, lock and manifest agreement, and 338 aggregate score and drop rows. It needs no training images, GPU, weights or GitHub token. [How to read the files](results/README.md) · [Colab instructions](docs/COLAB.md)
 
 ## Setup and reproduction
 
-```bash
-python -m venv .venv
-.venv/Scripts/python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu   # or a CUDA wheel
-.venv/Scripts/python -m pip install -r requirements.txt -e .
-.venv/Scripts/python -m pytest -q
+For research code and tests, use a fresh environment. These examples install CPU wheels. For GPU training, use a compatible [PyTorch build](https://pytorch.org/get-started/locally/). The offline viewer and results checker work without this setup.
+
+**Windows PowerShell**
+
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt -e .
 ```
 
-Download `metadata.csv` and `imgs_part_1..3.zip` from https://data.mendeley.com/datasets/zr7vgbcyr2/1
-into `data/raw/`, extract the images to `data/raw/images/`, then build the resized image cache and
-check the data against the committed split:
+**Linux Bash**
 
 ```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements.txt -e .
+```
+
+**Tests** run separately for the core pipeline and Lesion Lab. Tests requiring unavailable data, CUDA, Gradio or a trained export can skip. Use the skip reasons to check coverage.
+
+```sh
+python -m pytest -q -rs
+python -m unittest discover -s studio -p "test_*.py" -v
+```
+
+On 15 December 2026 a clean export of the public code with Gradio installed on a Windows CPU
+environment passed 94 core tests and three studio tests. Two metadata checks and two live
+inference checks also passed separately with local assets. Two CUDA checks remained skipped.
+
+### Training and validation
+
+The following commands create new outputs. Run them in a separate research checkout so that generated files do not replace the published experiment records. Retain the committed split. Training uses validation macro-F1 for early stopping.
+
+1. Download `metadata.csv` and the three image archives from [PAD-UFES-20](https://data.mendeley.com/datasets/zr7vgbcyr2/1). Put the CSV in `data/raw/` and extract images under `data/raw/images/`.
+2. Run the commands below in the activated environment. For custom paths copy `configs/local.example.yaml` to `configs/local.yaml`, adjust paths and device, and explicitly pass `--config configs/local.yaml` instead of the default. If using an existing resized cache, omit `--cache-images`.
+3. Use only trusted training checkpoints. Evaluating a training checkpoint restores Python objects. The [demo export](studio/README.md#weights-and-model-connection) uses a separate weights-only loading path for inference.
+
+```sh
 python -m mamg.prepare_data --config configs/default.yaml --cache-images
+python -m mamg.train --config configs/default.yaml --model gated --seed 1
+python -m mamg.evaluate --config configs/default.yaml --ckpt checkpoints/gated_s1_1bd64f00/best.pt
 ```
 
-Copy `configs/local.example.yaml` to `configs/local.yaml` if the images or checkpoints live outside
-the repository (the file only changes paths, so run names stay the same on every machine).
+Repeat for `image`, `late`, `impute` and `gated` with seeds 1–3 for the main grid. Match each evaluation path to its model and seed. The near-complete training grid uses `--set data.train_subset=complete_metadata` for late fusion and gated. The validation-only experiment uses `--set model.gate_missing_ratio=false` for gated.
 
-```bash
-python -m mamg.train    --config configs/default.yaml --model gated --seed 1          # image | late | impute | gated
-python -m mamg.evaluate --config configs/default.yaml --ckpt "checkpoints/gated_s1_*/best.pt"          # validation sweep
-python -m mamg.compare  --config configs/default.yaml --a gated_s1_1bd64f00 --b late_s1_1bd64f00    # paired test
-python -m mamg.xai_eval --config configs/default.yaml --ckpt "checkpoints/gated_s1_*/best.pt"          # Grad-CAM++
+After the corresponding validation predictions and checkpoints exist, these commands run a paired comparison, a validation explanation sweep and the CPU benchmark.
+
+```sh
+python -m mamg.compare --config configs/default.yaml --a gated_s1_1bd64f00 --b late_s1_1bd64f00
+python -m mamg.xai_eval --config configs/default.yaml --ckpt checkpoints/gated_s1_1bd64f00/best.pt
 python -m mamg.xai_eval --config configs/default.yaml --efficiency
-python -m mamg.figures  --config configs/default.yaml --split val                    # tables and figures
 ```
 
-`python -m mamg.evaluate ... --final-test` evaluates the test split. It refuses any checkpoint
-already listed in `results/final_test_lock.csv`, which holds all 18 checkpoints evaluated on
-6 Nov 2026. Their SHA-256 hashes are in `results/checkpoints_sha256.txt`.
-Training on Google Colab is described in `docs/COLAB.md`.
+To regenerate the study plots from complete saved measurements, run `python -m mamg.figures --config configs/default.yaml --split val` or replace `val` with `test` in a separate copy. Plotting reads saved results. The [test ledger](results/final_test_lock.csv) guards against repeated final evaluation with the same run name or checkpoint hash. Leave the original holdout locked.
 
-## Design rules
+## Repository guide
 
-These rules are enforced in code and by the tests; a change that breaks one invalidates the results.
-
-1. Splits are grouped by patient and lesion id, and zero patient and zero lesion overlap is asserted
-   when a split is created, when it is loaded and in the tests.
-2. A missing questionnaire answer maps to a reserved index 0, never to the index of a real answer such
-   as "no". The answer "UNK" (the patient did not know) is a real category of its own.
-3. `fused = image_global + g * attention_out`; with g = 0 the logits equal the image-only model's
-   (`tests/test_gate_zero.py`, tolerance 1e-6).
-4. Preprocessing statistics (means, standard deviations, vocabularies, modes, class weights) are fitted
-   on the training split only; categories unseen in training map to index 0.
-5. The test split is read only by `evaluate --final-test`, once per checkpoint; training code cannot
-   load it.
-6. Every training and evaluation run appends a row to `results/runs.csv` with its seed, config hash,
-   git commit, metrics and wall-clock time.
-7. Headline metrics are macro-F1 and per-class recall (with malignant sensitivity), never plain accuracy.
-8. Every setting lives in `configs/default.yaml`; seeds go through `set_seed()`.
-9. Synthetic test data never writes to `results/` or `figures/`.
-
-## Citation of the data
-
-Pacheco, A. G. C., et al. (2020). PAD-UFES-20: A skin lesion dataset composed of patient data and
-clinical images collected from smartphones. Data in Brief, 32, 106221.
+| Area | Start here |
+|---|---|
+| Dataset integrity | [Preparation](src/mamg/prepare_data.py), [split and train-only preprocessing](src/mamg/data.py), [masking](src/mamg/masking.py) |
+| Models and training | [Architectures](src/mamg/models.py), [training loop](src/mamg/train.py), [configuration](configs/default.yaml) |
+| Evaluation | [Sweep](src/mamg/evaluate.py), [metrics](src/mamg/metrics.py), [bootstrap](src/mamg/stats.py), [paired comparison](src/mamg/compare.py) |
+| Explanations | [Grad-CAM++ and benchmarking](src/mamg/xai_eval.py), [figure generation](src/mamg/figures.py) |
+| Interfaces | [Lesion Lab](studio/), [Gradio](app/), [shared predictor](src/mamg/demo.py) |
+| Evidence | [Tests](tests/), [results](results/), [figures and equations](paper/FIGURES_AND_EQUATIONS.md), [references](paper/REFERENCES_FORMATTED.md) |

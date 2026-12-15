@@ -1,7 +1,14 @@
 # Design and decision log
 
-One entry per non-obvious choice, dated, with the reason. Later entries can supersede earlier
-ones; superseded entries are kept and marked so the history stays readable.
+These entries describe the team's decisions at the dates shown. Some were added to the public
+history later. See [the publication timeline and revision limits](docs/PROVENANCE.md).
+The [results discussion](docs/RESULTS.md) gives the current interpretation of the experiments.
+
+**Reading the historical entries.** Scores are per image. The near-complete subset allows up to
+two missing fields. The training-seed counts for insertion gains and the later patient-clustered
+intervals answer different questions. Both MAMG and image-only have positive insertion intervals
+at 0% and 50%. The test protocol describes the team's reported plan. The public lock records
+one entry per checkpoint and cannot independently establish advance registration.
 
 ## 2026-10-12 — Initial implementation
 

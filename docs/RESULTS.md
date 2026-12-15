@@ -206,7 +206,7 @@ Validation, mean ± std over three seeds (`results/paper/results_val.csv`, `drop
 | Gate sees the missing fraction (main) | 0.683 ± 0.005 | 0.551 ± 0.014 | 0.030 ± 0.032 | 0.028 ± 0.033 | 0.472 → 0.504 |
 | Gate without the missing fraction | 0.679 ± 0.022 | 0.575 ± 0.039 | 0.014 ± 0.014 | 0.011 ± 0.014 | 0.459 → 0.473 |
 
-For reference, late fusion's drop on validation is 0.071 ± 0.024 (all) and 0.074 ± 0.033 (complete).
+For reference, late fusion's drop on validation is 0.071 ± 0.024 (all) and 0.074 ± 0.033 (near-complete).
 
 - **The gate still rises on near-complete images**, in 3 of 3 seeds (0.450 → 0.479, 0.437 → 0.445,
   0.489 → 0.493), by about half as much as the main model (+0.014 against +0.032 on average). Removing
