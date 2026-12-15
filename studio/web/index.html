@@ -85,11 +85,11 @@ Lesion Lab</a>
 <div class="paper">
 <div class="filters">
 <label>Split<select id="split"><option value="test">Test</option><option value="val">Validation</option></select></label>
-<label>Questionnaires<select id="subset"><option value="complete_metadata">Initially complete</option><option value="all">All images</option></select></label>
+<label>Questionnaires<select id="subset"><option value="complete_metadata">Initially near-complete</option><option value="all">All images</option></select></label>
 <label>Metric<select id="metric"><option value="macro_f1">Macro-F1</option><option value="balanced_accuracy">Balanced accuracy</option><option value="malignant_sensitivity">Malignant sensitivity</option></select></label>
 </div><div class="plots"><div id="plot"></div><div><h2 id="size"></h2><p id="finding"></p>
 <table><caption>Mean score and change under masking</caption><thead><tr><th>Model</th><th>0%</th><th>50%</th><th>Drop</th></tr></thead><tbody id="values"></tbody></table></div></div>
-<p id="context"></p><p>“Initially complete” allows up to two missing fields. All 804 records missing the 13-field block fell outside the malignant group. Only seven test images have a melanoma label.</p>
+<p id="context"></p><p>“Initially near-complete” allows up to two missing fields. All 804 records missing the 13-field block fell outside the malignant group. Seven test images from five patient IDs have a melanoma label.</p>
 </div></section>
 <section id="method" hidden>
 <div class="heading"><h1>How MAMG works</h1><span class="source">Missingness-Aware Multimodal Gating</span></div>
@@ -101,7 +101,7 @@ Lesion Lab</a>
 <div><h2>Reading the experiment</h2>
 <details open><summary>What does gate off mean?</summary><p>Forcing the multiplier to zero removes the attention update. An empty form can still produce a nonzero gate. The image-only baseline in Study results was trained separately.</p></details>
 <details><summary>Can a heatmap explain a mistake?</summary><p>The map can highlight a lesion even when the predicted class is wrong. On 100 validation images, MAMG beat random pixel order for insertion but fell behind for deletion. The map does not delineate lesion boundaries.</p></details>
-<details><summary>Where do these examples come from?</summary><p>Six selected validation images from PAD-UFES-20 illustrate different behaviours. The app replays seed 3 on CPU with mask seed 0. Overall results use the original experiment CSVs. Replay cases illustrate behaviour and are not a representative performance sample.</p></details>
+<details><summary>Where do these examples come from?</summary><p>Six selected validation images from PAD-UFES-20 illustrate different behaviours. The examples replay saved CPU outputs from training seed 3 and mask seed 0. New analysis requires an inference server. Overall results use the original experiment CSVs. Replay cases illustrate behaviour and are not a representative performance sample.</p></details>
 <details><summary>About Team 26PB67</summary><p>Aamir Mohammed Khan, Chirag G K and Giridhar Prabhu. Computer Science and Engineering, Ramaiah University of Applied Sciences. Guided by Dr. Sahana P Shankar and Mr. Deepak Varadam.</p></details>
 <p><a href="https://github.com/aamir-coding/final-year-project" target="_blank" rel="noreferrer">Project repository</a></p>
 </div></div></section>

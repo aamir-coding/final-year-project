@@ -24,10 +24,9 @@ ROOT = HERE.parent          # the repository, when the app runs from app/ inside
 INTRO = """
 # Missingness-aware skin lesion classifier
 
-Upload a smartphone photo of a skin lesion and fill in as much or as little of the patient
-questionnaire as you have. Unanswered questions stay **Not recorded**, exactly as they were
-missing in the training data. The model (MAMG) adds the questionnaire's contribution to the
-image through a learned **gate**: at a gate value of 0 the prediction is the image-only one.
+Use a permitted, de-identified sample photo and answer any known questionnaire items.
+An empty form can still produce a nonzero gate. Forcing the gate to zero shows the
+image path of the same network. Class scores have not been calibrated for clinical use.
 
 *Research prototype from a B.Tech project, trained on PAD-UFES-20. It is not a medical device
 and must not be used to diagnose anyone.*
@@ -78,14 +77,14 @@ def build_demo(predictor: Predictor, dcfg: dict) -> gr.Blocks:
                 answers[f] = float(v)
         r = predictor.predict(image, answers, heatmap=True, alpha=float(dcfg["heatmap_alpha"]))
         probs = {names[c]: p for c, p in r["probs"].items()}
-        summary = [f"**Most likely:** {names[r['pred']]} ({r['probs'][r['pred']]:.1%})",
-                   f"**Probability of a malignant lesion (BCC, MEL or SCC):** {r['malignant_probability']:.1%}",
+        summary = [f"**Top model class** {names[r['pred']]} ({r['probs'][r['pred']]:.1%})",
+                   f"**Sum of BCC, MEL and SCC scores** {r['malignant_probability']:.1%}",
                    f"**Questionnaire answered:** {1 - r['missing_fraction']:.0%} of "
                    f"{len(predictor.categorical_fields) + len(predictor.continuous_fields)} questions"]
         if r["gate"] is not None:
             ref = r["image_only_probs"]
             top_ref = max(ref, key=ref.get)
-            summary += [f"**Gate value:** {r['gate']:.2f} (0 = image only, 1 = full questionnaire contribution)",
+            summary += [f"**Attention multiplier** {r['gate']:.2f}",
                         f"**Same network with the gate at 0 (image only):** {names[top_ref]} ({ref[top_ref]:.1%})"]
         return probs, "\n\n".join(summary), r["heatmap"]
 
@@ -103,13 +102,13 @@ def build_demo(predictor: Predictor, dcfg: dict) -> gr.Blocks:
                     clear = gr.Button("Clear questionnaire")
                     go = gr.Button("Predict", variant="primary")
             with gr.Column():
-                probs = gr.Label(num_top_classes=int(dcfg["top_k"]), label="Class probabilities")
+                probs = gr.Label(num_top_classes=int(dcfg["top_k"]), label="Model scores")
                 summary = gr.Markdown()
-                heat = gr.Image(label="Grad-CAM++: regions that drove the prediction", height=320)
+                heat = gr.Image(label="Grad-CAM++ for the top model class", height=320)
         go.click(run, inputs=[image, *cat_inputs, *cont_inputs], outputs=[probs, summary, heat])
         clear.click(lambda: [not_recorded] * len(cat_inputs) + [None] * len(cont_inputs),
                     outputs=[*cat_inputs, *cont_inputs])
-        gr.Markdown(f"Model: `{predictor.run_name}`, chosen by validation macro-F1 among three training seeds.")
+        gr.Markdown(f"Loaded model · `{predictor.run_name}`")
     return demo
 
 

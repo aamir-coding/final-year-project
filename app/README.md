@@ -1,38 +1,24 @@
-# Demo app
+# Single-image Gradio demo
 
-A Gradio page for the trained MAMG model: upload a lesion photo, answer any of the 21
-questionnaire items (everything else stays "Not recorded"), and get
+This earlier interface runs a single photo and up to 21 questionnaire answers through the trained model. [Lesion Lab](../studio/README.md) also supports offline validation examples, masking experiments and comparisons across models.
 
-- the probability of each of the six diagnoses and of a malignant lesion,
-- the gate value and how much of the questionnaire was answered,
-- the same network's prediction with the gate forced to 0 (the image-only reference),
-- a Grad-CAM++ heatmap of the image regions behind the prediction.
+## Reading the output
 
-It is a research prototype from a student project and gives no diagnosis.
+The app shows six class scores and the sum of the BCC, MEL and SCC scores. These are uncalibrated research outputs. Do not use them to diagnose or make treatment decisions. Use only permitted, de-identified photographs.
 
-## Run it locally
+For MAMG the app also shows a gate multiplier and a comparison with that multiplier forced to zero. Even an empty questionnaire can produce a nonzero gate. The reference uses the same network's image path. The Grad-CAM++ overlay targets the highest-scoring class.
 
-From the repository root, in the project environment:
+## Local setup
 
-```bash
-pip install gradio==6.33.0
-python -m mamg.demo --export <checkpoints>/gated_s3_1bd64f00/best.pt --out <checkpoints>/gated_s3_1bd64f00/inference.pt
-python app/app.py
+From the project root with the [research environment](../README.md#setup-and-reproduction) active, run
+
+```sh
+python -m pip install gradio==6.33.0
+python app/app.py --ckpt checkpoints/gated_s3_1bd64f00/inference.pt
 ```
 
-Then open http://127.0.0.1:7860. `<checkpoints>` is the `checkpoints_dir` of your config
-(`configs/local.yaml` if you have one). The model in `configs/demo.yaml` is the gated seed with the
-best validation macro-F1; any other run can be shown with `--ckpt`.
+Open [the local demo](http://127.0.0.1:7860). The [export instructions](../studio/README.md#weights-and-model-connection) require a trusted training checkpoint. The public repository excludes both kinds of weights. If you omit `--ckpt`, the app checks `MAMG_CHECKPOINT`, a sibling `inference.pt` and the configured checkpoint directory in that order. The default is gated seed 3, selected by validation macro-F1 among the main gated runs.
 
-The export step keeps only the weights, the config and the questionnaire encoder from a training
-checkpoint (about 19 MB instead of 56 MB). The result contains no pickled Python objects, and the
-app loads it with `torch.load(weights_only=True)`.
+## Optional private deployment
 
-## Deploy it as a Hugging Face Space
-
-1. On huggingface.co create a new Space: SDK **Gradio**, hardware **CPU basic** (free).
-2. Upload to the Space's root: `app/app.py`, `app/requirements.txt`, `configs/demo.yaml` (as
-   `demo.yaml`) and the exported `inference.pt`. The app finds `demo.yaml` and `inference.pt`
-   next to itself; `requirements.txt` installs this repository as the `mamg` package.
-3. The Space builds and starts on its own. Keep it private, or add the not-a-medical-device
-   notice to its description if you make it public.
+For a private Gradio Space, put `app/app.py`, `app/requirements.txt`, `configs/demo.yaml` and the trusted `inference.pt` in the Space root, preserving their filenames. The requirements install the research package from GitHub. Anyone with repository access can copy the model. Keep the weights out of the public project.

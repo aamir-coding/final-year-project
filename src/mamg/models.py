@@ -7,8 +7,9 @@
 
 All four share one ImageEncoder, so the image path is identical code everywhere:
 EfficientNet-B0 feature map (B, 1280, 7, 7) -> 1x1 conv to 256 -> 49 tokens; the
-image-global vector is the mean of those tokens. With g = 0 the gated model is
-exactly ImageOnly (tests/test_gate_zero.py).
+image-global vector is the mean of those tokens. Forcing g = 0 recovers ImageOnly
+with the same encoder and head weights (tests/test_gate_zero.py). Missing answers
+alone do not force the gate to zero.
 """
 from __future__ import annotations
 
