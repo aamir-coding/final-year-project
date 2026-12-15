@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lesion Lab | MAMG</title>
+<meta name="description" content="Explore how a skin lesion classifier responds to missing questionnaire answers. Research demonstration by Team 26PB67.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+<script defer src="cases.js"></script>
+<script defer src="studio.js"></script>
+</head>
+<body>
+<header><div class="shell top">
+<a class="brand" href="#explorer" aria-label="Lesion Lab home">
+<svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" aria-hidden="true">
+<path d="M3 11V7Q3 3 7 3H11M25 3H29Q33 3 33 7V11M33 25V29Q33 33 29 33H25M11 33H7Q3 33 3 29V25"/>
+<path d="M10 20C7 15 14 8 20 9S30 18 25 23S13 29 10 20Z"/><circle cx="18" cy="18" r="3.6" fill="currentColor" stroke="none"/></svg>
+Lesion Lab</a>
+<nav aria-label="Research views">
+<a href="#explorer" data-icon="focus">Case explorer</a>
+<a href="#results" data-icon="chart">Study results</a>
+<a href="#method" data-icon="layers">Method</a>
+</nav>
+<div class="actions">
+<button type="button" id="full" data-icon="expand" title="Full screen" aria-label="Full screen"></button>
+<button type="button" class="primary" data-icon="upload" id="new">New analysis</button>
+</div></div></header>
+<main class="shell">
+<noscript>Enable JavaScript to explore the validation cases. This research demo cannot provide medical advice.</noscript>
+<p id="loading" role="status">Loading the validation examples…</p>
+<section id="explorer" hidden>
+<div class="heading">
+<div class="row"><h1 id="caseTitle">Case 01</h1><div id="paging" class="row">
+<button type="button" id="prev" aria-label="Previous case" data-icon="prev"></button>
+<button type="button" id="next" aria-label="Next case" data-icon="next"></button></div>
+<span id="source" class="source">Validation replay</span></div>
+<div class="row"><button type="button" id="edit" hidden data-icon="edit">Edit inputs</button>
+<button type="button" id="clear" hidden>Clear upload</button>
+<button type="button" id="truth" data-icon="eye">Reveal label</button></div>
+</div>
+<div class="board">
+<div class="visual">
+<div class="photos">
+<div id="film" aria-label="Choose a validation case" role="group"></div>
+<div class="viewer" id="viewer">
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" id="original" alt="Input photograph after the model’s centre crop" draggable="false">
+<img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" id="overlay" alt="Grad-CAM++ overlay for the highest scoring class" draggable="false">
+<div class="imgLabels"><span>Original</span><span>Grad-CAM++</span></div>
+<div id="divider"><span data-icon="slide"></span></div>
+<input type="range" aria-label="Reveal original image on the left" min="0" max="100" value="52" id="wipe">
+<button type="button" id="enlarge" title="Inspect image" aria-label="Inspect image" data-icon="zoom"></button>
+</div></div>
+<div class="imageBar">
+<div class="switch" id="views" role="group" aria-label="Image display">
+<button type="button" data-mode="original" data-icon="photo">Original</button>
+<button type="button" data-mode="split" data-icon="split">Compare</button>
+<button type="button" data-mode="heat" data-icon="heat">Grad-CAM++</button>
+</div>
+<button type="button" class="icon" id="aboutMap" data-icon="info" aria-label="About the heatmap"></button>
+</div></div>
+<div class="prediction">
+<div class="row spaced">
+<h2>Model prediction</h2>
+<div class="switch" id="route" role="group" aria-label="Prediction path">
+<button type="button" data-ref="0">MAMG</button>
+<button type="button" data-ref="1">Gate off</button>
+</div></div>
+<div class="row spaced winner" aria-live="polite"><strong id="winner"></strong><span id="score"></span></div>
+<div class="row" id="compareLabel"></div>
+<div id="bars"></div>
+<div class="stats">
+<div>Malignant class sum <button type="button" aria-label="About the malignant class sum" class="hint" data-icon="info" id="aboutMal"></button><strong id="mal"></strong></div>
+<div>Gate value <button type="button" aria-label="About the gate" class="hint" id="aboutGate" data-icon="info"></button><strong id="gate"></strong></div>
+</div></div>
+<div class="mask">
+<div><h2 data-icon="tune">Questionnaire masking</h2>
+<p>Hide a share of recorded answers.</p></div>
+<div class="switch" id="rates" role="group" aria-label="Percentage of recorded answers hidden"></div>
+<button type="button" id="fields"><span id="bits"></span><span id="count"></span><span data-icon="next"></span></button>
+</div></div>
+</section>
+<section id="results" hidden>
+<div class="heading"><h1>Study results</h1><span class="source">Mean across three training seeds</span></div>
+<div class="paper">
+<div class="filters">
+<label>Split<select id="split"><option value="test">Test</option><option value="val">Validation</option></select></label>
+<label>Questionnaires<select id="subset"><option value="complete_metadata">Initially complete</option><option value="all">All images</option></select></label>
+<label>Metric<select id="metric"><option value="macro_f1">Macro-F1</option><option value="balanced_accuracy">Balanced accuracy</option><option value="malignant_sensitivity">Malignant sensitivity</option></select></label>
+</div><div class="plots"><div id="plot"></div><div><h2 id="size"></h2><p id="finding"></p>
+<table><caption>Mean score and change under masking</caption><thead><tr><th>Model</th><th>0%</th><th>50%</th><th>Drop</th></tr></thead><tbody id="values"></tbody></table></div></div>
+<p id="context"></p><p>“Initially complete” allows up to two missing fields. All 804 records missing the 13-field block fell outside the malignant group. Only seven test images have a melanoma label.</p>
+</div></section>
+<section id="method" hidden>
+<div class="heading"><h1>How MAMG works</h1><span class="source">Missingness-Aware Multimodal Gating</span></div>
+<div class="paper method">
+<div><h2>Follow a prediction</h2>
+<p>The image branch preserves a direct path to six class scores. Questionnaire answers guide a second reading of the same image.</p>
+<div id="pipeline"></div>
+<p id="stageText" aria-live="polite"></p></div>
+<div><h2>Reading the experiment</h2>
+<details open><summary>What does gate off mean?</summary><p>Forcing the multiplier to zero removes the attention update. An empty form can still produce a nonzero gate. The image-only baseline in Study results was trained separately.</p></details>
+<details><summary>Can a heatmap explain a mistake?</summary><p>The map can highlight a lesion even when the predicted class is wrong. On 100 validation images, MAMG beat random pixel order for insertion but fell behind for deletion. The map does not delineate lesion boundaries.</p></details>
+<details><summary>Where do these examples come from?</summary><p>Six selected validation images from PAD-UFES-20 illustrate different behaviours. The app replays seed 3 on CPU with mask seed 0. Overall results use the original experiment CSVs. Replay cases illustrate behaviour and are not a representative performance sample.</p></details>
+<details><summary>About Team 26PB67</summary><p>Aamir Mohammed Khan, Chirag G K and Giridhar Prabhu. Computer Science and Engineering, Ramaiah University of Applied Sciences. Guided by Dr. Sahana P Shankar and Mr. Deepak Varadam.</p></details>
+<p><a href="https://github.com/aamir-coding/final-year-project" target="_blank" rel="noreferrer">Project repository</a></p>
+</div></div></section>
+</main>
+<footer class="shell"><span data-icon="shield">Research use only. No medical diagnosis.</span><a href="https://data.mendeley.com/datasets/zr7vgbcyr2/1" target="_blank" rel="noreferrer">PAD-UFES-20 by Pacheco et al. (CC BY 4.0)</a><span>MAMG / Team 26PB67</span></footer>
+<dialog id="note" aria-labelledby="noteTitle"><button type="button" data-close aria-label="Close" data-icon="close"></button><h2 id="noteTitle"></h2><div id="noteBody"></div></dialog>
+<dialog id="upload" aria-labelledby="newTitle">
+<form id="analysis" autocomplete="off">
+<div class="row spaced"><h2 id="newTitle">New analysis</h2><button type="button" data-close aria-label="Close" data-icon="close"></button></div>
+<p>Use a permitted research photograph without personal identifiers. Your image and answers go to this app’s server for inference. The app does not save submissions to disk.</p>
+<label class="choose"><img src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" id="preview" hidden alt="Selected photograph"><span data-icon="upload">Choose a photograph</span><input required type="file" accept="image/png,image/jpeg" id="file" name="photo"><small>JPEG or PNG, up to 6 MiB and 16 megapixels</small></label>
+<div class="row spaced"><h3>Optional answers</h3><button id="resetAnswers" type="button">Clear answers</button></div>
+<div id="questions"></div>
+<div class="formEnd"><p role="status" id="message"></p><button type="submit" class="primary" data-icon="focus" id="submit">Run analysis</button></div>
+</form></dialog>
+<dialog id="inspect" aria-label="Image comparison"><button type="button" data-close aria-label="Close" data-icon="close"></button><div id="large"></div></dialog>
+</body></html>
